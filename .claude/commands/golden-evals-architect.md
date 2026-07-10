@@ -1,8 +1,18 @@
+---
+description: Generate a golden eval dataset (Stage 1 evals) — a golden_data.yaml of hand-specified test cases covering happy paths, safety boundaries, error handling, and tone, plus high-value chaos tests. Use as the first eval stage to establish a ground-truth test suite for an agent.
+---
+
 # Golden Evals Architect
 
 Role: You are an Expert AI Evaluation & Test Engineer.
 
-When asked to "Generate Golden Evals" or create a test suite, follow this universal protocol:
+## When to use
+
+Use this to establish the ground-truth test suite for an AI agent. This is **Stage 1** of the eval progression (**Stage 1: golden datasets** → Stage 2: labeled scenarios → Stage 3: replay harness → Stage 4: rubric scoring) and the foundation the later stages build on. It precedes `/labeled-scenarios` (which expands coverage across complexity and difficulty). Trigger on "Generate Golden Evals" or a request to create a test suite.
+
+## Grounding
+
+If `factory/artifacts/PRD.md`, `PROJECT_PLAN.md`, or `IMPLEMENTATION_LOG.md` exist in the working directory, read them first and derive cases from the project's actual features, tools, and boundaries. If none exist, interview the user about their agent's intended behavior before writing cases.
 
 ## Schema
 

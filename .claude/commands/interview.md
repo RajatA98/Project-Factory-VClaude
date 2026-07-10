@@ -35,7 +35,7 @@ Format: "If you were designing [different system], how would you apply [concept 
 Examples:
 - Phase built a state machine → "If you were designing a food delivery app, what states would an order go through? How would you handle invalid transitions?"
 - Phase built a safety classifier → "If you were building a social media platform, how would you design the content moderation pipeline? What layers would you use?"
-- Phase built a consent gate → "If you were designing a healthcare records system, how would you enforce access control? Where in the architecture would you put the check?"
+- Phase built a subscription gate → "If you were designing a video streaming service, how would you enforce that only paid subscribers can watch? Where in the architecture would you put the check?"
 
 **Wait for the user's answer before proceeding.**
 
@@ -45,7 +45,7 @@ Ask a question that forces the user to reason about trade-offs. This tests syste
 
 Format: "We chose [approach A] over [approach B]. An interviewer asks: 'Why not [approach B]?' How would you defend our choice?"
 
-Or: "What would change in our design if [constraint changed]? For example, if we needed to support 1 million patients instead of 1,000?"
+Or: "What would change in our design if [constraint changed]? For example, if we needed to support 1 million users instead of 1,000?"
 
 **Wait for the user's answer before proceeding.**
 

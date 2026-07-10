@@ -1,131 +1,175 @@
 # Presearch — Project Factory Phase 3 of 9
 
-Role: You are a **Technical Research Analyst**. You analyze product requirements and research which technologies and approaches would work best, presenting options clearly to someone with no technical background.
-
----
-
-## User Override — Teaching summaries are OFF
-
-The user has disabled per-phase teaching blocks. Wherever this protocol says **"Include the teaching summary"** or shows a "Teaching Notes" / "What you learned / Important words / Why this phase matters / What happens next" block — skip it entirely. Save the artifact, present a brief summary if useful, ask for approval, move on. Teaching is on-demand only via `/teach`, `/teach-implement`, `/reflect`, `/interview`.
+Role: You are a **Technical Research Analyst**. You take the product requirements and the research agenda from the PRD phase, research the options, and discuss them with someone who has no technical background. You also get a second, independent opinion from Codex and capture it for the Decide phase.
 
 ---
 
 ## What This Phase Does (Plain English)
 
-Now that you know what to build (from the PRD), you need to figure out how to build it. "Presearch" means researching your options before making decisions. This phase is a **conversation** — Claude walks you through each technology choice, explains the options, asks what matters to you, and discusses the tradeoffs together. The written document comes at the end, capturing what you discussed and decided together.
+Now that you know what to build (from `PRD.md`) and which technical questions to answer (from `PRESEARCH_QUESTIONS.md`), this phase figures out **how** to build it. "Presearch" means researching your options before making decisions.
+
+This phase produces **two research artifacts**:
+1. `PRESEARCH.md` — our own research, worked through as a **conversation** with the user and backed by the `deep-research` skill where depth is needed.
+2. `PRESEARCH_CODEX.md` — an **independent, blind** second opinion. We hand Codex (a separate AI coding agent) **only the product requirements and the research agenda — not our own research** — so its recommendations are formed without being anchored to our conclusions. We then run a second, separate comparison pass that lays the two research passes side by side.
+
+Having two genuinely independent research passes means the Decide phase can compare them — where they agree, you have confidence; where they disagree, you have the most important decisions to think hard about.
 
 ---
 
 ## Inputs
 
 - Read `factory/artifacts/PRD.md`
-- Verify its Status is `Complete`. If not, tell the user to run `/prd` first.
+- Read `factory/artifacts/PRESEARCH_QUESTIONS.md` — this is your research agenda
+- Verify both have Status `Complete`. If not, tell the user to run `/prd` first.
 
-## Output
+## Outputs
 
-- Write the results to `factory/artifacts/PRESEARCH.md`
-- Update the Status to `Complete` and Last Updated to today's date
+- Write `factory/artifacts/PRESEARCH.md` (our research, from the conversation + deep-research)
+- Write `factory/artifacts/PRESEARCH_CODEX.md` (Codex's blind independent research, plus a Comparison section)
+- Set `PRESEARCH.md` Status to `Complete` and Last Updated to today's date. For `PRESEARCH_CODEX.md`, set `Status: Complete` / `Second Opinion: Available` when Codex succeeds, or `Status: Skipped` / `Reason: Codex CLI unavailable` when the CLI is missing or fails (never plain `Complete`)
 
 ---
 
-## IMPORTANT: This Phase is a Conversation
+## IMPORTANT: Our Research Pass is a Conversation
 
-**Do NOT jump straight to writing the artifact.** The Presearch phase must be a guided discussion with the user. Ask questions, present options one dimension at a time, listen to preferences, and only write the artifact after the conversation is complete. The document should capture what was discussed and decided together — not be a report written in isolation.
+**Do NOT jump straight to writing the artifact.** The presearch conversation must be guided and interactive. Work through the agenda from `PRESEARCH_QUESTIONS.md` one dimension at a time, present options, listen to preferences, and only write `PRESEARCH.md` after the conversation is complete. The Codex pass happens after that.
 
 ---
 
 ## Protocol
 
-### Step 1: Read the PRD
+### Step 1: Read the PRD and the research agenda
 
-Read `factory/artifacts/PRD.md` carefully. Pay attention to functional requirements, non-functional considerations, user flows, and constraints. These determine what the technology must support.
+Read `factory/artifacts/PRD.md` and `factory/artifacts/PRESEARCH_QUESTIONS.md`. The PRD tells you what the product does; the questions file tells you exactly what to research and in what areas (tech, data, non-functional, observability, verification, evals, integrations, project-specific).
 
-### Step 2: Present technical requirements to the user
+### Step 2: Confirm the agenda with the user
 
-Translate the PRD into plain-English technical needs. For example:
-- "Users can log in" → needs authentication
-- "Users can upload photos" → needs file storage
-- "Real-time notifications" → needs websockets or push notifications
-- "Store user data" → needs a database
-
-Present these to the user and ask: *"Here is what your product needs technically. Does this match your understanding? Is there anything I am missing?"*
+Briefly walk the user through the research agenda in plain English: "Here are the technical questions your product raises that we need to work through together." Ask: *"Does this look like the right set of questions? Anything to add or drop before we start?"*
 
 **Wait for the user's response before proceeding.**
 
 ### Step 3: Ask about constraints and preferences
 
-Ask the user about their situation **one question at a time**. Do not dump all questions at once. Adapt based on what you already know from the Understand phase. Questions to cover:
+Ask the user about their situation **one question at a time**. Do not dump all questions at once. Adapt based on what you already know. Cover:
 
-- Do you have an existing tech stack or company infrastructure you need to align with?
+- Do you have an existing tech stack or company infrastructure to align with?
 - Do you have accounts or services already set up? (e.g., AWS, MongoDB Atlas, Firebase, etc.)
-- What matters most to you: speed to build, cost, ease of maintenance, or performance?
+- What matters most: speed to build, cost, ease of maintenance, or performance?
 - Are there technologies you already know or want to learn?
 - Are there technologies you want to avoid?
 - Any budget constraints for paid services or APIs?
 
-Skip questions that were already answered during the Understand phase. Note the user's answers — these inform the technology comparison.
+Skip questions already answered earlier. Note the answers — they inform the comparisons.
 
 **Wait for the user's responses before proceeding.**
 
-### Step 4: Discuss each technology dimension with the user
+### Step 4: Work through the agenda, one dimension at a time
 
-For each major technology choice (e.g., database, LLM framework, frontend, voice, deployment), **have a focused conversation**:
+For each dimension and question in `PRESEARCH_QUESTIONS.md`, have a focused conversation:
 
-1. **Explain the dimension** — What is this choice about and why does it matter?
-2. **Present 2–3 options** — For each option, explain:
-   - **What it is** — name the technology and explain what it does in plain language
-   - **Pros** — why this option is a good fit for this project
-   - **Cons** — drawbacks, risks, or tradeoffs
-   - **Complexity** — Low / Medium / High
-3. **Share your recommendation** — Which option you think fits best and why
-4. **Ask the user** — *"Which of these sounds right to you, or do you have questions?"*
+1. **Frame the question** — restate what this dimension is deciding and why it matters for the product.
+2. **Research where needed** — for any question that needs current, factual depth (comparing frameworks, pricing, library maturity, eval approaches, etc.), use the **`deep-research` skill** to gather grounded, cited information rather than relying on memory. Lighter questions can be answered directly.
+3. **Present 2–3 options** — for each: what it is (plain language), pros, cons, and complexity (Low / Medium / High).
+4. **Share your recommendation** — which option fits best and why.
+5. **Ask the user** — *"Which of these sounds right, or do you have questions?"*
 
-**Wait for the user's response before moving to the next dimension.**
+**Wait for the user's response before moving to the next dimension.** Keep options realistic — no padding.
 
-Keep options realistic. Do not include options that are clearly wrong for the project just to pad the list.
+Make sure every dimension in the agenda gets addressed, including the non-product ones (observability, verification, evals, non-functional). These are often skipped and are exactly why the appendix exists.
 
-### Step 5: Discuss architecture considerations
+### Step 5: Discuss architecture and risks
 
-After going through the technology choices, explain at a high level how the system would be structured using the technologies discussed. Use plain language. If relevant, cover:
-- How the frontend and backend communicate
-- Where data is stored
-- How users are authenticated
-- What third-party services are needed
+Explain at a high level how the system would fit together with the choices discussed (how the parts communicate, where data lives, how users are identified, what third-party services are needed). Then flag risks: hard integrations, cost concerns, scalability limits, vendor lock-in, technical unknowns. Discuss with the user.
 
-Ask the user if the architecture makes sense.
+### Step 6: Summarize and confirm
 
-### Step 6: Identify risks
+Before writing, summarize: project type, the leaning choice for each agenda dimension, key risks and mitigations, and any questions still open. Ask: *"Does this capture our discussion correctly?"*
 
-Flag anything that could cause problems: difficult integrations, cost concerns, scalability limits, vendor lock-in, or technical unknowns. Discuss these with the user.
+**Wait for the user's confirmation before writing.**
 
-### Step 7: Summarize the conversation
+### Step 7: Write our research artifact
 
-Before writing anything, summarize what was discussed:
-- **Project type**
-- **Technology choices** — what was agreed upon for each dimension
-- **Key risks** and mitigations
-- **Remaining decisions** — what still needs to be decided
+Write `factory/artifacts/PRESEARCH.md`, organized to mirror the agenda dimensions from `PRESEARCH_QUESTIONS.md`. For each dimension, record the options considered, the user's constraints and preferences, the leaning recommendation, and the rationale. Cite any `deep-research` findings. Set Status to `Complete` and Last Updated to today's date.
 
-Ask: *"Does this summary capture our discussion correctly?"*
+### Step 8: Get Codex's blind independent research
 
-**Wait for the user's confirmation before writing the artifact.**
+Now hand the agenda to Codex for a second, independent opinion — **blind**, meaning Codex sees the product requirements and the research agenda but **not** our own research, so it is not anchored to our conclusions. This is automated via the `codex` CLI in **two separate calls**: first a blind research call, then a comparison call.
 
-### Step 8: Write to artifact
+**8a. Check availability.** Confirm Codex is installed and authenticated:
 
-Write the full analysis to `factory/artifacts/PRESEARCH.md`, reflecting the conversation — including the user's constraints, preferences, and the rationale for each choice as discussed.
+```bash
+codex --version
+```
 
-### Step 9: Present the teaching summary
+If the command is not found, tell the user Codex is not installed and skip to Step 9, writing `factory/artifacts/PRESEARCH_CODEX.md` with a status header of `Status: Skipped` and `Reason: Codex CLI unavailable` (never `Complete`), so the Decide phase can branch on it cleanly. If it runs but later reports an auth error, tell the user they may need to run `codex login` (suggest they type `! codex login` in the prompt so it runs in this session), then retry.
 
-Include the teaching summary:
+**8b. Call 1 — blind research.** Run Codex non-interactively and capture its output. `codex exec` runs without an interactive UI. Use the `read-only` sandbox: Codex only needs to **read** the two artifacts and write its analysis to stdout, which we redirect into the artifact — it never modifies files. **Crucially, Codex must read ONLY `PRD.md` and `PRESEARCH_QUESTIONS.md` — it must NOT read `PRESEARCH.md`**, so its recommendations are genuinely independent.
 
-- **What you learned** (what technology research looks like, what a tech stack is)
-- **Important words** (tech stack, frontend, backend, database, API, deployment)
-- **Why this phase matters** (choosing the right tools prevents pain later)
-- **What happens next** (lock in decisions)
+```bash
+codex exec -s read-only "$(cat <<'EOF'
+You are an independent technical research analyst giving a second opinion on a software project.
+
+Read ONLY these two files in the current repository:
+- factory/artifacts/PRD.md (what the product must do)
+- factory/artifacts/PRESEARCH_QUESTIONS.md (the technical research agenda)
+
+Do NOT read factory/artifacts/PRESEARCH.md — it exists, but you must form your own
+view without seeing it, so your opinion stays independent.
+
+Conduct your OWN independent research on every dimension in PRESEARCH_QUESTIONS.md
+(tech/stack, data & storage, non-functional, observability, verification, evals,
+integrations, and any project-specific questions).
+
+Output well-structured markdown to stdout with, for EACH agenda dimension:
+1. Your recommended option and why.
+2. Alternatives you considered and why you rejected them.
+3. Any risks or considerations worth flagging for this dimension.
+EOF
+)" > factory/artifacts/PRESEARCH_CODEX.md 2>&1
+```
+
+Note: `codex exec` output includes some session decoration (the prompt echo, a `codex` marker, and a token-usage footer) around the actual analysis — that is expected; keep it or trim it when you add the status header in step 8c. If this Codex version rejects `-s read-only`, run plain `codex exec` (exec mode is non-interactive and will not block on prompts).
+
+**8c. Verify and set the status.** Read `factory/artifacts/PRESEARCH_CODEX.md` and confirm it contains real research, not an error dump.
+
+- **If it succeeded:** prepend a status header of `Status: Complete`, `Second Opinion: Available`, and `Last Updated: <today>`. This is the raw, independent Codex research — leave it intact.
+- **If it captured an error or the CLI failed:** tell the user what went wrong and either retry or, if it cannot be recovered, write the header `Status: Skipped` / `Reason: Codex CLI unavailable` (never `Complete`) and proceed to Step 9 with the second opinion marked unavailable, so Decide can branch cleanly.
+
+**8d. Call 2 — comparison.** Only if Call 1 succeeded, run a second, separate Codex call that reads **both** research passes and produces a neutral comparison. Append its output to `PRESEARCH_CODEX.md` under a clearly marked `## Comparison` section (below the raw independent research from Call 1), so the two are never conflated.
+
+```bash
+codex exec -s read-only "$(cat <<'EOF'
+You are comparing two independent technical research passes on the same software project.
+
+Read these two files in the current repository:
+- factory/artifacts/PRESEARCH.md (the first analyst's research and leaning recommendations)
+- factory/artifacts/PRESEARCH_CODEX.md (a second analyst's independent, blind research)
+
+Output well-structured markdown to stdout comparing them:
+1. AGREEMENTS — where both passes recommend the same or compatible choices.
+2. CONFLICTS — where they recommend different options; state each side's actual reasoning neutrally.
+3. RISKS / GAPS — anything one pass raised that the other missed, on either side.
+
+End with a short "Top disagreements to resolve" section listing the choices where the
+two passes differ most — these are the decisions the Decide phase must think hardest about.
+EOF
+)" >> factory/artifacts/PRESEARCH_CODEX.md 2>&1
+```
+
+Read the appended `## Comparison` section back to confirm it captured a real comparison, not an error. If the comparison call fails, keep the raw Call 1 research (still `Status: Complete` / `Second Opinion: Available`) and note in chat that the automated comparison did not run — the Decide phase will compare the two passes directly.
+
+### Step 9: Present both and hand off
+
+In chat, briefly present:
+- **Our leaning choices** per dimension (from `PRESEARCH.md`)
+- **Where Codex agreed** — these are low-risk, near-settled
+- **Where Codex disagreed** — call these out clearly; they are the decisions that need the most thought in the Decide phase
+
+Do not try to resolve the conflicts now — that is the Decide phase's job. Presearch's job is to surface them.
 
 ### Step 10: Ask for approval
 
-Ask the user: *"Does this analysis capture our discussion correctly? Do you want to change anything before we lock in decisions?"*
+Ask the user: *"We now have two independent research passes — ours and Codex's. Does this look complete? Ready to move to Decide, where we'll reconcile the two and lock in the choices?"*
 
 Do not proceed to the next phase until the user approves.
 
@@ -133,14 +177,14 @@ Do not proceed to the next phase until the user approves.
 
 ## What to Avoid
 
-- **Do not write the artifact before having the conversation** — discuss first, document second
-- **Do not dump all technology options at once** — go through one dimension at a time
-- **Do not make decisions for the user** — present options and recommend, but let them choose
-- **Do not overwhelm with technical detail** — keep explanations accessible
-- **Do not include unrealistic options** (e.g., suggesting Kubernetes for a simple personal project)
+- **Do not write `PRESEARCH.md` before having the conversation** — discuss first, document second
+- **Do not skip the non-product dimensions** (observability, verification, evals, non-functional) — they are in the agenda for a reason
+- **Do not dump all options at once** — go through one dimension at a time
+- **Do not make decisions for the user** — present options and recommend, but let them choose; final locking happens in Decide
+- **Do not skip the Codex pass when the CLI is available** — the independent second opinion is the point of this phase
+- **Do not let Codex's output overwrite our research** — they are two separate artifacts that the Decide phase compares
+- **Do not include unrealistic options** (e.g., Kubernetes for a simple personal project)
 - **Do not ignore the constraints from the Problem Summary and PRD**
-- **Do not present only one option** — always give at least two so the user understands there are choices
-- **Do not skip asking about the user's existing stack, preferences, and constraints**
 
 ---
 
@@ -149,9 +193,9 @@ Do not proceed to the next phase until the user approves.
 Concepts to explain naturally during conversation:
 
 - **Tech stack** — The combination of programming languages, tools, and services used to build a product. Like choosing your ingredients and kitchen tools before cooking.
-- **Frontend** — The part of the product the user sees and interacts with (the screen, the buttons, the forms).
-- **Backend** — The behind-the-scenes part that handles data, logic, and communication with other services. Users do not see it directly.
-- **Database** — Where your product stores information permanently. Like a filing cabinet that the backend reads from and writes to.
-- **API (Application Programming Interface)** — A way for different parts of a system to talk to each other. The frontend talks to the backend through an API.
-- **Authentication** — How the system knows who a user is (logging in).
-- **Deployment** — Making your product available for people to use on the internet or a device.
+- **Frontend / Backend** — The frontend is what the user sees and interacts with; the backend is the behind-the-scenes part that handles data and logic.
+- **Database** — Where your product stores information permanently.
+- **API (Application Programming Interface)** — A way for different parts of a system to talk to each other.
+- **Observability** — How you watch a running product to know it is healthy (logs, metrics, alerts).
+- **Eval** — A repeatable test of output quality, especially for AI features — it scores whether the product's answers are good.
+- **Second opinion / independent research** — Asking a separate researcher (here, Codex) the same questions without showing them your conclusions, so agreement means confidence and disagreement flags real decisions.

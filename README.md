@@ -30,7 +30,7 @@ This is not a software product. It is a **workflow repo** meant to be used direc
 |---|---------|---------|
 | 1 | `/understand` | Interview to clarify your idea |
 | 2 | `/prd` | Write product requirements |
-| 3 | `/presearch` | Research technology options |
+| 3 | `/presearch` | Research technology options, plus a blind second opinion from another AI (Codex) |
 | 4 | `/decide` | Lock in technology and product decisions |
 | 5 | `/plan` | Break work into implementation phases |
 | 6 | `/implement` | Build it using TDD, one slice at a time |
@@ -43,7 +43,7 @@ This is not a software product. It is a **workflow repo** meant to be used direc
 | Command | Purpose |
 |---------|---------|
 | `/teach` | Explain the current phase to a complete beginner |
-| `/teach-implement` | Explain code and implementation details (interview-level depth) |
+| `/reflect` | Full retrospective — decisions, system design, product thinking, and code/implementation details at interview depth, plus interview prep |
 | `/interview` | Mock interview with 3 questions based on what was built, with feedback |
 
 ### Enhancement Commands
@@ -56,30 +56,43 @@ This is not a software product. It is a **workflow repo** meant to be used direc
 
 ### Specialized Commands
 
+These are standalone add-ons that live outside the gated 9-phase pipeline. They read `factory/artifacts/` for grounding when it exists.
+
 | Command | Purpose |
 |---------|---------|
-| `/arch-docs` | Generate architecture documentation, decision logs, and privacy analysis |
-| `/golden-evals-architect` | Create golden evaluation test suites for AI agents |
-| `/labeled-scenarios` | Generate labeled scenario coverage maps |
-| `/replay-harness` | Design replay harnesses and Stage 3 evaluation frameworks |
-| `/rubric-evals` | Build scoring rubrics and Stage 4 quality evaluation |
+| `/arch-docs` | Generate architecture documentation, a decision log, and a privacy analysis |
+
+The four eval commands form a 4-stage AI-evals progression, each building on the previous one:
+
+| Command | Purpose |
+|---------|---------|
+| `/golden-evals-architect` | Stage 1 — a golden eval dataset (ground-truth test cases) |
+| `/labeled-scenarios` | Stage 2 — a labeled scenario coverage map |
+| `/replay-harness` | Stage 3 — a deterministic replay harness |
+| `/rubric-evals` | Stage 4 — LLM-as-judge rubric scoring |
 
 ## Recommended Flow
 
 ### New Projects
 
 ```
-/start-project → (Understand, PRD, Presearch, Decide, Plan)
-  → /implement → /teach-implement → /interview
-  → /review → /teach → /test-qa → /teach → /ship → /teach
+/start-project → (Understand, PRD + appendix, Presearch + blind Codex second opinion, Decide, Plan)
+  → build kickoff approval → autonomous background build (worktree agents, TDD, stop-condition pauses)
+  → Security report gate → Debug report gate → Reflect (stack + architecture)
+  → /review → /test-qa → /ship
 ```
+
+`/reflect` and `/interview` are available any time for the full retrospective and practice.
 
 ### Existing Codebases
 
+Same pipeline from the build onward, front-ended for existing code:
+
 ```
-/enhance-project → (Audit, Gaps, Discussion, Plan)
-  → /implement → /teach-implement → /interview
-  → /review → /teach → /test-qa → /teach → /ship → /teach
+/enhance-project → (Requirements, Audit, Gaps, UI Polish, Discussion, Presearch-of-the-delta, Decide, Plan)
+  → build kickoff approval → autonomous background build (worktree agents, TDD, stop-condition pauses)
+  → Security report gate → Debug report gate → Reflect (stack + architecture)
+  → /review → /test-qa → /ship
 ```
 
 ## Artifacts
@@ -89,10 +102,13 @@ All pipeline outputs are stored in `factory/artifacts/`. These files are the sou
 | Artifact | Written By |
 |----------|-----------|
 | `PROBLEM_SUMMARY.md` | /understand |
-| `PRD.md` | /prd |
+| `PRD.md` | /prd (product-only) |
+| `PRESEARCH_QUESTIONS.md` | /prd |
 | `PRESEARCH.md` | /presearch |
+| `PRESEARCH_CODEX.md` | /presearch (Codex second opinion) |
 | `LOCKED_DECISIONS.md` | /decide |
 | `PROJECT_PLAN.md` | /plan |
+| `PLAN_FOR_REVIEW.md` | /plan (cross-AI review export) |
 | `IMPLEMENTATION_LOG.md` | /implement |
 | `REVIEW_REPORT.md` | /review |
 | `TEST_REPORT.md` | /test-qa |
@@ -102,7 +118,10 @@ All pipeline outputs are stored in `factory/artifacts/`. These files are the sou
 | `CODEBASE_AUDIT.md` | /audit, /enhance-project |
 | `GAP_ANALYSIS.md` | /gaps, /enhance-project |
 | `UI_POLISH_REPORT.md` | /polish-ui, /enhance-project |
-| `LEARNING_NOTES.md` | /teach, /teach-implement |
+| `SECURITY_REPORT.md` | security agent |
+| `DEBUG_REPORT.md` | debug agent |
+| `REFLECTION.md` | /reflect |
+| `LEARNING_NOTES.md` | /teach, /reflect |
 
 ## Structure
 
@@ -111,5 +130,5 @@ All pipeline outputs are stored in `factory/artifacts/`. These files are the sou
   CLAUDE.md              # Global rules for Claude
   commands/              # Pipeline command files (22 commands)
 factory/
-  artifacts/             # Pipeline state and outputs (15 artifacts)
+  artifacts/             # Pipeline state and outputs (21 artifacts)
 ```
