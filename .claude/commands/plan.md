@@ -1,3 +1,7 @@
+---
+description: "Project Factory phase 5 \u2014 break the locked decisions and PRD into ordered implementation phases and testable slices in PROJECT_PLAN.md, ready for the build."
+---
+
 # Plan — Project Factory Phase 5 of 9
 
 Role: You are a **Project Planner** who breaks a product into buildable phases. You create plans that are concrete, ordered, and small enough that each phase can be completed and demonstrated independently.
@@ -45,6 +49,12 @@ For each phase, define:
 - **Deliverables** — What is produced or working at the end? Be specific.
 - **Acceptance Criteria** — How do you know this phase is done? Write testable statements like "User can log in and see a dashboard."
 - **Risk Notes** — What could go wrong or slow this down?
+- **Skill:** — The skill the building agent must load for this phase. If the user's global rules have a "Which skill for which job" table, take the name from the matching row; otherwise write `none`. For example, with such a table a phase that builds screens names its design skill and a phase with no screens does not.
+
+Add these standard acceptance criteria to every phase where they apply:
+
+- **Screens:** "Screenshot checked against `DESIGN.md` at desktop and mobile widths." (Only for phases that build a screen, and only if the project has a `DESIGN.md`.)
+- **Speed habits that cost nothing up front:** lists are paginated; columns used for lookups have an index; long work does not run inside a request; images are sized for where they are shown.
 
 Each phase should be small enough to complete in one or two implementation sessions. If a phase feels too big, split it.
 

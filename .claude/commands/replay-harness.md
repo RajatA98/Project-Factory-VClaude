@@ -46,7 +46,7 @@ Define how to calculate the following for the specific project:
 
 ## Domain Safety
 
-Safety-critical domains (healthcare, fintech, legal) should add domain-specific safety metrics on top of the generic ones above. Two patterns worth reusing anywhere they apply:
+Safety-critical domains (fintech, legal, compliance) should add domain-specific safety metrics on top of the generic ones above. Two patterns worth reusing anywhere they apply:
 
 - **Safety Recall:** % of critical red-flag inputs that successfully triggered the required safety action (e.g., an escalation or alert tool).
 - **Negative Faithfulness:** Detecting any instance where the AI generated out-of-bounds advice not supported by the source documentation.

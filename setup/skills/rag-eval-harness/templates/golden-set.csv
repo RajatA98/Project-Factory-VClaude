@@ -1,0 +1,5 @@
+id,query,expected_doc_ids,relevance_label,notes,version
+1,Example query — replace this row,doc-id-1;doc-id-2,relevant,"Optional notes for this case",v1
+2,Another example query,doc-id-3,relevant,"",v1
+3,An edge case query,doc-id-4;doc-id-5,partial,"This query has multiple valid answers",v1
+4,An adversarial query that previously failed,doc-id-6,relevant,"Regression case from incident 2026-05-12",v1

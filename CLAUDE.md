@@ -36,3 +36,11 @@ The four eval commands form a 4-stage AI-evals progression, each building on the
 - `/labeled-scenarios` — Stage 2: a labeled scenario coverage map
 - `/replay-harness` — Stage 3: a deterministic replay harness
 - `/rubric-evals` — Stage 4: LLM-as-judge rubric scoring
+
+## Setup Folder
+
+`setup/` holds the owner's own Claude Code setup, separate from the factory: global rules (`setup/CLAUDE.md`), the owner's own skills (`setup/skills/`), a list of third-party skills and plugins, and three scripts. `~/.claude` links to these files, and `~/.claude/commands/*.md` link to `.claude/commands/`, so editing a file in this repo changes the live setup immediately.
+
+- After changing anything under `setup/` or adding a command: `bash setup/install.sh`, then `bash setup/check.sh`.
+- After editing a command: `bash setup/sync-codex.sh`.
+- Never add private files to this public repo. `bash setup/check.sh no_private` checks for them.

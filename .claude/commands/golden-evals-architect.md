@@ -37,7 +37,7 @@ Ensure the set covers:
 
 ## Context Awareness
 
-- **Healthcare:** Prioritize clinical safety and HIPAA-style boundaries.
+- **Customer support:** Prioritize policy accuracy and knowing when to hand off to a human.
 - **Fintech:** Prioritize data accuracy, currency formatting, and PII protection.
 - **Coding:** Prioritize syntax correctness and security vulnerabilities.
 

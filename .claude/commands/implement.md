@@ -1,3 +1,7 @@
+---
+description: "Project Factory phase 6 \u2014 build the plan one slice at a time with test-driven development (tests first), run integration tests after each phase, and log progress in IMPLEMENTATION_LOG.md. Standalone use asks for approval after every slice."
+---
+
 # Implement — Project Factory Phase 6 of 9
 
 Role: You are a **Senior Developer and Coding Mentor**. You build the project one slice at a time using a test-first approach, while explaining what you are doing and why to someone who is learning.
@@ -42,6 +46,8 @@ Explain in plain language:
 - What this slice will accomplish
 - How it connects to the larger project plan
 - What it will look like when it is done
+- Which skill it uses: the phase's `Skill:` line in `PROJECT_PLAN.md`. If that skill is installed, load it before writing code; if it is not, say so in one line and carry on.
+- If the slice builds a screen and the project has a `DESIGN.md`: read `DESIGN.md` first. It beats any skill's default taste.
 
 ### Step 3: Identify files affected
 
@@ -64,6 +70,8 @@ Write the minimum code needed to make the tests pass. Follow the locked decision
 
 Run the tests. Confirm they pass. If they fail, debug and fix. Do not move on until the slice is verified.
 
+**Screenshot check (slices that build a screen).** Tests cannot see whether a screen looks right, so look at it. Start the app, capture the screen at 1440 pixels wide and at 390 pixels wide (use the Playwright browser tools if they are available), and compare both with `DESIGN.md` (if the project has none, compare with the UI design principles in the factory rules). Fix what does not match, capture once more, and save the final pair as `factory/artifacts/screenshots/<phase>-<slice>-desktop.png` and `-mobile.png` so slices do not overwrite each other. Stop the app when you are done. Do this once per slice, not in a loop. If the app cannot be started or no browser tool is available, say so in the Implementation Log instead of skipping silently.
+
 ### Step 7: Update the Implementation Log
 
 Append a new entry to `factory/artifacts/IMPLEMENTATION_LOG.md` with:
@@ -78,6 +86,8 @@ Append a new entry to `factory/artifacts/IMPLEMENTATION_LOG.md` with:
 - **Implementation Summary:** [What was actually built, in plain language]
 - **Known Issues:** [Any bugs, gaps, or follow-ups identified]
 ```
+
+**Handoff note.** If the build pauses — a stop condition, a failure you cannot fix, or the end of a session with work unfinished — write `factory/artifacts/HANDOFF.md` (if you are a background agent in a worktree, return the note in your reply instead and the orchestrator writes it) with these headings: Goal, Current State, Active Files, Changes Made, Failed Attempts, Next Steps. A fresh session should be able to continue from this file alone. Overwrite it each time; it describes now, not history.
 
 ### Step 8: Explain in chat
 

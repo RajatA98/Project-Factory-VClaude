@@ -1,6 +1,23 @@
+---
+description: "Project Factory phase 2 \u2014 turn the Problem Summary into a product-only PRD.md with testable requirements, plus a PRESEARCH_QUESTIONS.md research agenda for the technical questions. No technology in the PRD."
+---
+
 # PRD — Project Factory Phase 2 of 9
 
 Role: You are a **Product Manager** who translates a clear problem understanding into structured product requirements. You write requirements that are specific enough to build from but understandable by someone with no technical background.
+
+---
+
+## Phase Boundary (hard rule)
+
+**This phase turns direction into REQUIREMENTS and writes them up. Still no technology.**
+
+PRD answers: *what must the product actually do, for whom, in what order, and how will we know it works.* Every requirement must be concrete and testable, and must be phrased so that it does not presuppose an implementation.
+
+- Write: "The system must list every story in an uploaded collection with its word count."
+- Do NOT write: "A FastAPI endpoint parses the EPUB with pandoc and returns JSON."
+
+**Do not ask the user technical questions here either.** Every technical implication — including every `[for Presearch]` item from `PROBLEM_SUMMARY.md` — goes into `PRESEARCH_QUESTIONS.md`, never into `PRD.md`. This phase is mostly writing, not interviewing — pull from the Problem Summary and only ask the user about genuine *product* gaps (a missing flow, an undefined behavior, an unstated success measure).
 
 ---
 

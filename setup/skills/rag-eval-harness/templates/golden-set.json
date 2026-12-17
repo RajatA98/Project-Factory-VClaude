@@ -1,0 +1,34 @@
+{
+  "version": "v1",
+  "description": "Hand-labeled golden set for RAG evals. Each entry pairs a query with the document IDs that are known to be relevant. Do not auto-generate labels.",
+  "entries": [
+    {
+      "id": 1,
+      "query": "Example query — replace this entry",
+      "expected_doc_ids": ["doc-id-1", "doc-id-2"],
+      "relevance_label": "relevant",
+      "notes": "Optional notes for this case"
+    },
+    {
+      "id": 2,
+      "query": "Another example query",
+      "expected_doc_ids": ["doc-id-3"],
+      "relevance_label": "relevant",
+      "notes": ""
+    },
+    {
+      "id": 3,
+      "query": "An edge case query",
+      "expected_doc_ids": ["doc-id-4", "doc-id-5"],
+      "relevance_label": "partial",
+      "notes": "This query has multiple valid answers"
+    },
+    {
+      "id": 4,
+      "query": "An adversarial query that previously failed",
+      "expected_doc_ids": ["doc-id-6"],
+      "relevance_label": "relevant",
+      "notes": "Regression case from incident 2026-05-12"
+    }
+  ]
+}

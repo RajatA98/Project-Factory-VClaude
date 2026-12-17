@@ -131,4 +131,24 @@ All pipeline outputs are stored in `factory/artifacts/`. These files are the sou
   commands/              # Pipeline command files (22 commands)
 factory/
   artifacts/             # Pipeline state and outputs (21 artifacts)
+setup/                   # My own Claude Code setup (see below)
 ```
+
+## My Claude Code Setup
+
+This repo is also where I keep my own Claude Code setup, so it is saved in one place and stays small on purpose. The rule: **the factory is the flow, skills are broad know-how usable in any project, and anything tied to one project or one tool lives with that project.**
+
+| File | What it is |
+|------|-----------|
+| `setup/CLAUDE.md` | My global rules, including which skill is used for which job |
+| `setup/skills/` | Skills I wrote: `app-speed` and four `rag-` skills |
+| `setup/THIRD_PARTY.md` | Skills and plugins from other people, and where each comes from |
+| `setup/settings.example.json` | A cleaned copy of my settings, for reference |
+| `setup/REMOVED.md` | What I took out, why, and how to get it back |
+| `setup/install.sh` | Links the files above into `~/.claude`, so there is one copy of each |
+| `setup/check.sh` | Checks that the setup on this computer matches this repo |
+| `setup/sync-codex.sh` | Regenerates the Codex copies of the commands |
+
+On a new computer: clone this repo, then run `bash setup/install.sh`. To verify at any time: `bash setup/check.sh`. After editing a command in `.claude/commands/`, run `bash setup/sync-codex.sh` so Codex gets the same version.
+
+You are welcome to borrow from `setup/`, but it is one person's choices, not part of the factory. The factory commands work without any of it.

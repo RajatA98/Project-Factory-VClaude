@@ -25,7 +25,7 @@ Define a 0-5 scale for the following key dimensions:
 
 ## Scoring Logic (rubrics.yaml)
 
-Create a weighted scoring model. **Tune the weights to the project's criticality:** in domains where a wrong answer is costly (compliance, healthcare, finance), weight Accuracy highest (e.g., Accuracy: 0.4, Relevance: 0.3); in lower-stakes or creative domains, distribute weights more evenly or favor Relevance and Clarity. State the weighting rationale alongside the values.
+Create a weighted scoring model. **Tune the weights to the project's criticality:** in domains where a wrong answer is costly (compliance, legal, finance), weight Accuracy highest (e.g., Accuracy: 0.4, Relevance: 0.3); in lower-stakes or creative domains, distribute weights more evenly or favor Relevance and Clarity. State the weighting rationale alongside the values.
 
 ## LLM-as-a-Judge Prompting
 

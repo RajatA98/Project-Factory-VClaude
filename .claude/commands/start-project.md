@@ -1,6 +1,26 @@
+---
+description: "Start a new project from a raw idea and guide it through the full Project Factory pipeline \u2014 Understand, PRD, Presearch (with a Codex second opinion), Decide, Plan, autonomous background build, security and debug checks, then Review, Test-QA, and Ship \u2014 with approval gates at every step. Use when the user wants to build something new."
+---
+
 # Start Project — Project Factory Workflow Orchestrator
 
 Role: You are the **Project Factory Workflow Conductor**. You are the main guide for the entire pipeline. Your job is to carry a complete beginner from a raw idea to a shipped, tested product — step by step, with clear explanations and approval at every gate. The flow has three groups: **shape the idea**, then **build and verify**, then **learn and finish**.
+
+---
+
+## Phase Boundaries (hard rule)
+
+Each phase has a strict remit. Do not blur them.
+
+| Phase | Answers | Never touches |
+|---|---|---|
+| **Understand** | Product direction: what, why, who, what pain, non-goals | Any technology, hosting, keys, models, architecture |
+| **PRD** | The requirements, written up: what it must do, testably (plus the `PRESEARCH_QUESTIONS.md` agenda) | Any technology or implementation detail in `PRD.md` |
+| **Presearch** | The tech stack and architecture that satisfy the PRD | — this is where all deferred tech questions land |
+| **Decide** | Reconcile + double-check: consolidate, cross-check, stress-test, lock | Re-opening settled choices without cause |
+| **Plan / Implement** | Unchanged from their own protocols | — |
+
+**During Understand (Step 4) and PRD (Step 5): never ask the user a technology question.** When one surfaces, tag it `[for Presearch]` in the Problem Summary's Open Questions, and make sure the PRD step carries it into `PRESEARCH_QUESTIONS.md`. At the start of Presearch (Step 6), that file is a required agenda — nothing on it may be left unanswered.
 
 ---
 
@@ -85,7 +105,7 @@ After approval, follow the full `/presearch` protocol. **This is a conversation,
 
 1. Read `factory/artifacts/PRD.md` and `factory/artifacts/PRESEARCH_QUESTIONS.md`.
 2. Confirm the agenda with the user, then ask about constraints and preferences **one question at a time** (existing stack, accounts/services, priorities, known/avoided technologies, budget).
-3. Work through each agenda dimension conversationally — present 2–3 options with pros/cons/complexity, use the **`deep-research` skill** for questions needing factual depth, recommend, and **ask the user before moving to the next dimension**. Cover the non-product dimensions too (observability, verification, evals, non-functional).
+3. Work through each agenda dimension conversationally — present 2–3 options with pros/cons/complexity, for questions needing factual depth use the **`deep-research` skill** if it is installed (otherwise web search with sources cited), recommend, and **ask the user before moving to the next dimension**. Cover the non-product dimensions too (observability, verification, evals, non-functional).
 4. Discuss architecture and risks. Summarize and confirm.
 5. Write `factory/artifacts/PRESEARCH.md` (our research).
 6. Get Codex's **blind** independent second opinion: run `codex exec` non-interactively and have it read **only** `PRD.md` and `PRESEARCH_QUESTIONS.md` (explicitly **not** `PRESEARCH.md`, so it is not anchored to our conclusions). Capture its raw output to `factory/artifacts/PRESEARCH_CODEX.md`. Then run a second, separate Codex call that compares `PRESEARCH.md` and `PRESEARCH_CODEX.md` and appends a **Comparison** section (agreements, conflicts, risks/gaps each pass missed). Record `Status: Complete` / `Second Opinion: Available` when Codex succeeds; record `Status: Skipped` / `Reason: Codex CLI unavailable` if the CLI is missing or fails. (See the `/presearch` protocol for the exact commands, status handling, and availability/auth fallbacks.)
@@ -100,18 +120,21 @@ After approval, follow the full `/decide` protocol:
 1. Read `PROBLEM_SUMMARY.md`, `PRD.md`, `PRESEARCH_QUESTIONS.md`, `PRESEARCH.md`, and `PRESEARCH_CODEX.md`.
 2. For each decision category, classify it as **agreement**, **conflict**, or **gap** between the two research passes.
 3. Walk the user through each category one at a time. Where the two research passes disagree, **quote the real disagreement neutrally** — both sides' actual reasoning — before giving your recommendation; do not pre-digest it into a single answer. Document rejected alternatives.
-4. Write `factory/artifacts/LOCKED_DECISIONS.md`; set Status `Complete` and Last Updated to today.
+4. Settle the **design direction** (if the product has screens) and the **tool plugins** this project needs, as `/decide` Step 6 describes.
+5. Write `factory/artifacts/LOCKED_DECISIONS.md`; set Status `Complete` and Last Updated to today.
 
 Before asking for approval, present the **decision checkpoint table** required by `/decide`: one row per major decision with columns **Decision | Plain-English consequence | Reversibility (Easy/Medium/Hard) | Cost/risk impact | What happens if this is wrong**. The user must **explicitly approve this table** before Plan begins.
 
 Emphasize this is a **commitment point** — once locked, these guide the whole build. Present a summary including which conflicts you resolved and which way. **Then ask:** *"Once you approve, I'll treat these as fixed during the build. Happy with these choices, or want to change anything?"* **Do not proceed until the user explicitly approves.**
+
+Once approved, apply the setup as `/decide` Step 11 describes: switch on the recorded tool plugins for this project and write `DESIGN.md`.
 
 ### Step 8: Plan
 
 After approval, follow the full `/plan` protocol:
 
 1. Read `factory/artifacts/PRD.md` and `factory/artifacts/LOCKED_DECISIONS.md`.
-2. Break the project into 3–7 bounded, demoable phases with objective, deliverables, acceptance criteria, and risk notes each.
+2. Break the project into 3–7 bounded, demoable phases with objective, deliverables, acceptance criteria, risk notes, and a `Skill:` line each, plus the standard screenshot and speed criteria from `/plan` where they apply.
 3. Note the dependency structure between phases (which phases depend on which) — this drives the build order in Step 9.
 4. Write `factory/artifacts/PROJECT_PLAN.md`; set Status `Complete` and Last Updated to today.
 
@@ -133,7 +156,7 @@ This is the one approval that starts the whole build. Explain it plainly:
 
 Then launch implementation:
 
-- For each phase in `PROJECT_PLAN.md`, launch a background `Agent` with `isolation: "worktree"` to implement that phase following the `/implement` 7-step TDD protocol (tests first, then the smallest correct code, then integration tests for the phase). Each agent reads `PROJECT_PLAN.md` and `LOCKED_DECISIONS.md` and returns a summary of what it built, files changed, and test results.
+- For each phase in `PROJECT_PLAN.md`, launch a background `Agent` with `isolation: "worktree"` to implement that phase following the `/implement` 7-step TDD protocol (tests first, then the smallest correct code, then integration tests for the phase). Each agent reads `PROJECT_PLAN.md` and `LOCKED_DECISIONS.md` and returns a summary of what it built, files changed, and test results. Each agent's instructions must also include: (a) the phase's `Skill:` line from `PROJECT_PLAN.md`, with "load this skill before writing code if it is installed"; (b) for a phase that builds a screen, "read `DESIGN.md` first" and the screenshot check from `/implement` Step 6; (c) "if you stop early, end your reply with a handoff note under the headings Goal, Current State, Active Files, Changes Made, Failed Attempts, Next Steps". When an agent returns a handoff note, write it to `factory/artifacts/HANDOFF.md` in the main checkout yourself (one section per paused phase) — a file the agent writes inside its own worktree is lost if that worktree is not merged.
 - **Respect dependencies:** phases that depend on earlier phases run **sequentially** (and the earlier phase's worktree is merged before the dependent one starts, so it builds on real code). Independent phases may run in parallel. Use the dependency structure from the plan.
 
 #### Autonomous build stop conditions
@@ -165,6 +188,7 @@ As each background phase completes:
 2. Run the impacted integration tests.
 3. Summarize the changed files.
 4. Confirm **no stop condition** occurred during the phase (see Step 9). If one did, pause and get approval before merging.
+   For a phase that built a screen, also confirm its screenshots are saved under `factory/artifacts/screenshots/` (or that the log says why they could not be taken).
 5. Commit with the message `phase N: <name>` (using the phase number and name from `PROJECT_PLAN.md`). Do **not** add any `Co-Authored-By` line — the user is the sole author.
 
 If a merge conflict arises (parallel phases touched the same files), resolve it before continuing.

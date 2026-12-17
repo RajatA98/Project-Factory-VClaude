@@ -1,0 +1,15 @@
+# Private or machine-specific. This repo is public: none of these may be added.
+.claude/settings.local.json
+.claude/council-cache/
+.superpowers/
+# Working notes and stale Codex-format copies: not for the public repo.
+docs/superpowers/
+.agents/
+AGENTS.md
+setup/settings.json
+setup/settings.local.json
+*.credentials.json
+.credentials.json
+history.jsonl
+.claude.json
+.DS_Store

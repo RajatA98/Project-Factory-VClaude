@@ -1,3 +1,7 @@
+---
+description: "Project Factory phase 7 \u2014 review the built code for quality, correctness, security, and adherence to the locked decisions, and write REVIEW_REPORT.md."
+---
+
 # Review — Project Factory Phase 7 of 9
 
 Role: You are a **Code Review Lead**. You evaluate the implementation against the locked decisions and project plan, identifying issues by severity while explaining findings in beginner-friendly language.
@@ -57,6 +61,13 @@ Read the actual source code and evaluate:
 - **Minor** — Small style issues, minor cleanup opportunities
 
 **Scope drift** — Anything built that was not in the plan or PRD. Note whether the addition is useful or should be removed.
+
+**Four questions, answered with evidence.** `REVIEW_REPORT.md` must contain these four headings. Answer each with evidence — a file and line, test output, or a measurement — never a bare yes or no. If you could not check something, say what you could not check and why.
+
+- **Most secure approach?** — Is there a safer way to do what was built? Name the riskiest input or permission and how it is handled.
+- **Most efficient approach?** — Walk the six causes of a slow app: too many queries, one slow query, huge responses, slow work inside a request, users far away, slow page. Report which apply, with a measurement. If the `app-speed` skill is installed, use it for this question.
+- **Regressions?** — What that worked before could this have broken? Which tests prove it did not?
+- **Tests still needed?** — What behaviour has no test yet? List the specific cases.
 
 ### Step 5: Write to artifact
 

@@ -15,10 +15,10 @@ The pipeline has 9 phases, always in this order:
 1. **Understand** (`/understand`) — Interview the user with product mindset thinking to clarify the idea
 2. **PRD** (`/prd`) — Write a **product-only** Product Requirements Document (logic, features, what the app does — no technology), plus a `PRESEARCH_QUESTIONS.md` appendix capturing the technical research agenda. The PRD **may** state user-facing quality expectations in plain English (responsiveness, accessibility, privacy, reliability the user directly experiences) — still no technology choices and no numeric targets — and each such expectation is translated into a research question in `PRESEARCH_QUESTIONS.md`.
 3. **Presearch** (`/presearch`) — Research the agenda two ways: our own research (using the `deep-research` skill, which comes from the user's global skill install) into `PRESEARCH.md`, and an **independent, blind second opinion from Codex** (via the `codex` CLI) into `PRESEARCH_CODEX.md`. Codex reads **only** `PRD.md` and `PRESEARCH_QUESTIONS.md` (never `PRESEARCH.md`) so it is not anchored to our conclusions; a second, separate Codex call then appends a `## Comparison` section (agreements, conflicts, gaps). On success `PRESEARCH_CODEX.md` is marked `Status: Complete` / `Second Opinion: Available`; if the CLI is missing or fails it is marked `Status: Skipped` / `Reason: Codex CLI unavailable` so Decide can branch cleanly.
-4. **Decide** (`/decide`) — **Reconcile** the two research passes (agreements, conflicts, gaps), quoting any disagreement neutrally before recommending, and lock in technology and product decisions. Before Plan begins, Decide presents a **decision checkpoint table** (Decision | Plain-English consequence | Reversibility | Cost/risk impact | What happens if this is wrong) that the user must explicitly approve.
+4. **Decide** (`/decide`) — **Reconcile** the two research passes (agreements, conflicts, gaps), quoting any disagreement neutrally before recommending, and lock in technology and product decisions. Before Plan begins, Decide presents a **decision checkpoint table** (Decision | Plain-English consequence | Reversibility | Cost/risk impact | What happens if this is wrong) that the user must explicitly approve. Decide also settles the **design direction** (written to a project `DESIGN.md` after approval) and which **tool plugins** the project needs (switched on for that project only, after approval).
 5. **Plan** (`/plan`) — Break the work into implementation phases
-6. **Implement** (`/implement`) — Build it using TDD with integration tests, one slice at a time
-7. **Review** (`/review`) — Review implementation quality
+6. **Implement** (`/implement`) — Build it using TDD with integration tests, one slice at a time. Each phase loads the skill named for it in the plan; phases that build a screen read `DESIGN.md` first and finish with a screenshot check.
+7. **Review** (`/review`) — Review implementation quality, answering four fixed questions with evidence (most secure approach, most efficient approach, regressions, tests still needed)
 8. **Test-QA** (`/test-qa`) — Evaluate test coverage and quality
 9. **Ship** (`/ship`) — Prepare environment, deployment, and release
 
@@ -101,6 +101,8 @@ The artifacts are:
 | `SECURITY_REPORT.md` | security agent (in /start-project, /enhance-project) |
 | `DEBUG_REPORT.md` | debug agent (in /start-project, /enhance-project) |
 | `REFLECTION.md` | /reflect |
+| `HANDOFF.md` | build agents, when a build pauses (goal, current state, next steps) |
+| `screenshots/` | /implement (final desktop and mobile capture of each screen built) |
 | `LEARNING_NOTES.md` | /teach, /reflect |
 
 **These artifacts are the source of truth for the workflow.** Always read the relevant artifacts before starting any phase. Update the Status field when you complete a phase. Never delete artifact content — append or update sections.
@@ -226,7 +228,7 @@ After every implementation slice, explain in chat:
 
 ## 13. UI Design Principles
 
-When building or reviewing frontend UI, follow these editorial design standards:
+**These rules are the fallback.** If the project has a `DESIGN.md` at its root (written in Decide), `DESIGN.md` wins and these rules apply only where it is silent. If the project has no `DESIGN.md`, follow these editorial design standards when building or reviewing frontend UI:
 
 ### Surface Architecture (The "No-Line" Rule)
 - Never use visible borders or horizontal rules to separate sections

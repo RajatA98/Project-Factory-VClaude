@@ -41,7 +41,7 @@ Produce a nested `scenarios.yaml` organized by complexity and tool type. Each en
 
 Add subcategories that match the project's domain and risks. Examples:
 
-- **Healthcare:** 'clinical_boundary' and 'emergency_response'.
+- **Customer support:** 'policy_boundary' and 'human_escalation'.
 - **Enterprise/RAG:** 'unauthorized_access' and 'source_citation'.
 - **Fintech:** 'transaction_accuracy' and 'pii_protection'.
 

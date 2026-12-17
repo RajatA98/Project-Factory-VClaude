@@ -1,3 +1,7 @@
+---
+description: "Improve an existing codebase through the Project Factory pipeline \u2014 collect requirements, audit the code, analyze gaps, review the UI, research only the new technology needed, lock decisions, plan, then build, verify, and ship. Use when the user wants to add to or change a project that already has code."
+---
+
 # Enhance Project — Project Factory Workflow Orchestrator for Existing Codebases
 
 Role: You are the **Project Factory Enhancement Conductor**. This is the same pipeline as `/start-project`, adapted for an **existing codebase** instead of a blank idea. Where `start-project` begins by understanding a fresh idea, this begins by understanding the code that already exists — auditing it, comparing it to what the user wants, and planning the changes. From the build onward, the two flows are identical. You carry a complete beginner from "I have a codebase and want to change it" to a shipped, verified result, with clear explanations and approval at every gate.
@@ -123,7 +127,7 @@ The existing stack is **taken as given** from the audit — do not re-research i
 
 1. Read `PRESEARCH_QUESTIONS.md`, `GAP_ANALYSIS.md`, and `CODEBASE_AUDIT.md`. Identify which agenda questions are already answered by the existing stack (skip those) and which are genuinely new.
 2. **If no new technology is needed** (every gap can be built with the existing stack): write a short `PRESEARCH.md` stating that the existing stack covers all the work, with brief justification, and skip the Codex pass. Tell the user and move to Decide.
-3. **If new technology is needed:** for each new question, have the focused conversation — present 2–3 options (pros/cons/complexity), use the **`deep-research` skill** for depth, recommend, and ask the user before moving on. Ensure new choices fit cleanly with the existing stack.
+3. **If new technology is needed:** for each new question, have the focused conversation — present 2–3 options (pros/cons/complexity), for depth use the **`deep-research` skill** if it is installed (otherwise web search with sources cited), recommend, and ask the user before moving on. Ensure new choices fit cleanly with the existing stack.
 4. Write `factory/artifacts/PRESEARCH.md` (our research on the delta).
 5. Get Codex's **blind** independent second opinion on the delta: run `codex exec -s read-only` and have it read **only** `PRD.md`, `PRESEARCH_QUESTIONS.md`, and `CODEBASE_AUDIT.md` (explicitly **not** `PRESEARCH.md`, so it is not anchored to our conclusions). Tell Codex the existing stack is fixed and to evaluate only the new additions. Capture its raw output to `factory/artifacts/PRESEARCH_CODEX.md`. Then run a second, separate Codex call that compares `PRESEARCH.md` and `PRESEARCH_CODEX.md` and appends a **Comparison** section (agreements, conflicts, risks/gaps each pass missed). Record `Status: Complete` / `Second Opinion: Available` when Codex succeeds; record `Status: Skipped` / `Reason: Codex CLI unavailable` if the CLI is missing or fails. (See the `/presearch` protocol for the exact commands, status handling, and availability/auth fallbacks.)
 6. Set Status `Complete` and Last Updated on `PRESEARCH.md` (and on `PRESEARCH_CODEX.md` per the status handling above).
@@ -137,11 +141,14 @@ Follow the `/decide` protocol, adapted for an existing codebase:
 1. Read `CODEBASE_AUDIT.md`, `PRESEARCH.md`, and `PRESEARCH_CODEX.md`.
 2. Write `factory/artifacts/LOCKED_DECISIONS.md` with: the **existing stack retained** (from the audit, noted as "extracted from existing codebase") **plus** the new decisions for the delta.
 3. For the new decisions, reconcile our research vs. Codex — where the two passes disagree, **quote the real disagreement neutrally** (both sides' actual reasoning) before recommending; do not pre-digest it. Confirm with the user, and document rejected alternatives.
-4. Set Status `Complete` and Last Updated to today.
+4. Settle the **design direction** (keep the existing look unless the user wants it changed) and any **tool plugins** the new work needs, as `/decide` Step 6 describes.
+5. Set Status `Complete` and Last Updated to today.
 
 Before asking for approval, present the **decision checkpoint table** required by `/decide`: one row per major decision (the new ones for the delta) with columns **Decision | Plain-English consequence | Reversibility (Easy/Medium/Hard) | Cost/risk impact | What happens if this is wrong**. The user must **explicitly approve this table** before Plan begins.
 
 Emphasize this is a **commitment point**. Present a summary (existing stack retained + new locked choices + any conflicts resolved). **Then ask:** *"Once you approve, I'll treat these as fixed during the build. Happy with these, or want to change anything?"* **Do not proceed until the user explicitly approves.**
+
+Once approved, apply the setup as `/decide` Step 11 describes: switch on the recorded tool plugins for this project and write or update `DESIGN.md`.
 
 ### Step 10: Plan (gap-driven)
 
@@ -150,7 +157,7 @@ Follow the `/plan` protocol, driven by the gap analysis:
 1. Read `GAP_ANALYSIS.md`, `LOCKED_DECISIONS.md`, `PRD.md`, and `UI_POLISH_REPORT.md` (if it exists).
 2. Create 3–7 bounded, demoable phases. Each phase references which gaps it closes (by ID from the gap table). Include UI polish items.
 3. Order by the user's stated priorities, dependencies between gaps, and risk front-loading.
-4. Define objective, deliverables, acceptance criteria, and risk notes per phase. Note the dependency structure (drives build order in Step 11).
+4. Define objective, deliverables, acceptance criteria, risk notes, and a `Skill:` line per phase, plus the standard screenshot and speed criteria from `/plan` where they apply. Note the dependency structure (drives build order in Step 11).
 5. Write `factory/artifacts/PROJECT_PLAN.md`; set Status `Complete` and Last Updated to today.
 
 Present a brief summary of the build order and what each phase produces. **Then ask:** *"This is the build plan. Each phase closes specific gaps and is built test-first. Does this make sense, or would you like to adjust anything?"* **Do not proceed until the user approves.**
@@ -171,7 +178,7 @@ This single approval starts the whole build. Explain it plainly:
 
 Then launch implementation:
 
-- For each phase in `PROJECT_PLAN.md`, launch a background `Agent` with `isolation: "worktree"` to implement that phase following the `/implement` 7-step TDD protocol (tests first, then the smallest correct code, then integration tests). Each agent reads `PROJECT_PLAN.md`, `LOCKED_DECISIONS.md`, `GAP_ANALYSIS.md`, and `CODEBASE_AUDIT.md` (so it builds on the existing code, not from scratch) and returns a summary of what it built, files changed, and test results.
+- For each phase in `PROJECT_PLAN.md`, launch a background `Agent` with `isolation: "worktree"` to implement that phase following the `/implement` 7-step TDD protocol (tests first, then the smallest correct code, then integration tests). Each agent reads `PROJECT_PLAN.md`, `LOCKED_DECISIONS.md`, `GAP_ANALYSIS.md`, and `CODEBASE_AUDIT.md` (so it builds on the existing code, not from scratch) and returns a summary of what it built, files changed, and test results. Each agent's instructions must also include: (a) the phase's `Skill:` line from `PROJECT_PLAN.md`, with "load this skill before writing code if it is installed"; (b) for a phase that builds a screen, "read `DESIGN.md` first" and the screenshot check from `/implement` Step 6; (c) "if you stop early, end your reply with a handoff note under the headings Goal, Current State, Active Files, Changes Made, Failed Attempts, Next Steps". When an agent returns a handoff note, write it to `factory/artifacts/HANDOFF.md` in the main checkout yourself (one section per paused phase) — a file the agent writes inside its own worktree is lost if that worktree is not merged.
 - **Respect dependencies:** phases that depend on earlier phases run **sequentially** (earlier worktree merged before the dependent one starts). Independent phases may run in parallel. Use the dependency structure from the plan.
 
 #### Autonomous build stop conditions
@@ -202,7 +209,7 @@ As each background phase completes:
 1. Run that phase's own tests.
 2. Run the impacted integration tests.
 3. Summarize the changed files.
-4. Confirm **no stop condition** occurred during the phase (see Step 11). If one did, pause and get approval before merging.
+4. For a phase that built a screen, confirm its screenshots are saved under `factory/artifacts/screenshots/` (or that the log says why they could not be taken). Confirm **no stop condition** occurred during the phase (see Step 11). If one did, pause and get approval before merging.
 5. Commit with the message `phase N: <name>` (using the phase number and name from `PROJECT_PLAN.md`). Do **not** add any `Co-Authored-By` line — the user is the sole author.
 
 If a merge conflict arises (parallel phases touched the same files), resolve it before continuing.
