@@ -55,6 +55,8 @@ List the files that will be created or modified. Explain what each file is for i
 
 ### Step 4: Define tests or validation targets first (TDD)
 
+If the Superpowers plugin is installed, load its test-driven-development skill and follow it for how to write and run the tests; the steps below are the minimum either way.
+
 Before writing any implementation code:
 - Write the tests that describe the expected behavior
 - Explain what each test checks and why it matters
@@ -68,7 +70,7 @@ Write the minimum code needed to make the tests pass. Follow the locked decision
 
 ### Step 6: Run and verify
 
-Run the tests. Confirm they pass. If they fail, debug and fix. Do not move on until the slice is verified.
+Run the tests and read the output. Confirm they pass. If they fail, find the cause before changing code (use the Superpowers systematic-debugging skill if that plugin is installed); do not patch the symptom. Do not move on until the slice is verified, and do not call it verified without output from a run you made in this session.
 
 **Screenshot check (slices that build a screen).** Tests cannot see whether a screen looks right, so look at it. Start the app, capture the screen at 1440 pixels wide and at 390 pixels wide (use the Playwright browser tools if they are available), and compare both with `DESIGN.md` (if the project has none, compare with the UI design principles in the factory rules). Fix what does not match, capture once more, and save the final pair as `factory/artifacts/screenshots/<phase>-<slice>-desktop.png` and `-mobile.png` so slices do not overwrite each other. Stop the app when you are done. Do this once per slice, not in a loop. If the app cannot be started or no browser tool is available, say so in the Implementation Log instead of skipping silently.
 

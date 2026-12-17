@@ -172,6 +172,10 @@ When implementing code (Phase 6), follow this protocol for every slice:
 7. **Run integration tests after phase completion** — After all slices in a plan phase are done, run integration tests to verify routing, wiring, cross-component communication, data flow, and no regressions
 8. **List known issues** — Note any bugs, gaps, or follow-ups
 
+### Flow and habits
+
+The factory owns the flow: its phases, artifacts and approval gates. If the Superpowers plugin is installed, it owns the habits inside the build: its test-driven-development, systematic-debugging and verification-before-completion skills say *how* to test, fix and confirm. During a factory run, Understand takes the place of its brainstorming skill and Plan takes the place of its plan-writing skill. Without that plugin, the protocol above is the whole rule.
+
 ### Worktree merge contract (orchestrated background build)
 
 When a phase is built in its own worktree during the autonomous build, **before merging that worktree back to the main branch**: (1) run the phase's own tests, (2) run the impacted integration tests, (3) summarize the changed files, (4) confirm **no stop condition** occurred during the phase (if one did, pause and get approval before merging), and (5) commit with the message `phase N: <name>` (no `Co-Authored-By` line). The command files hold the step-by-step detail; this is the binding principle.

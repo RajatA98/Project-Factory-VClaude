@@ -52,13 +52,14 @@ All three were already switched off.
 
 ### Design overlap removed
 
-Two design skills now have the job: `design-taste-frontend` sets the direction
-and builds, `impeccable` reviews and polishes. These overlapped with them:
+Two design skills now have the job: Anthropic's `frontend-design` plugin sets
+the direction and builds, `impeccable` reviews and polishes. These overlapped
+with them:
 
 | Removed | How to get it back |
 |---|---|
 | `high-end-visual-design`, `minimalist-ui`, `industrial-brutalist-ui`, `redesign-existing-projects` | Trash. They came from the same collection as `design-taste-frontend`. Codex's copies in the shared `.agents` skills folder were left alone |
-| `frontend-design` plugin | Switched off, not uninstalled: `claude plugin enable frontend-design@claude-plugins-official` |
+| `design-taste-frontend` | Switched off, not deleted. It did the build job first; Anthropic's plugin replaced it because it is short, maintained by Anthropic, and anyone can install it with one command. To get it back, delete its line under `skillOverrides` in the user settings file |
 
 ### Tool plugins switched off everywhere
 

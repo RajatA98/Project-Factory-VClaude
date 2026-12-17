@@ -37,15 +37,19 @@ check_design_two_only() {
   for s in high-end-visual-design minimalist-ui industrial-brutalist-ui redesign-existing-projects; do
     [ -e "$CLAUDE_HOME/skills/$s" ] && bad="$bad $s"
   done
-  local fd
+  # The build job belongs to Anthropic's frontend-design plugin. The older
+  # Taste skill must be absent or switched off so the two do not compete.
+  local fd taste
   fd=$(settings_py "print(d.get('enabledPlugins',{}).get('frontend-design@claude-plugins-official'))")
-  [ "$fd" = "True" ] && bad="$bad frontend-design-plugin-on"
+  [ "$fd" = "True" ] || bad="$bad frontend-design-plugin-off"
+  taste=$(settings_py "print(d.get('skillOverrides',{}).get('design-taste-frontend'))")
+  [ -e "$CLAUDE_HOME/skills/design-taste-frontend" ] && [ "$taste" != "off" ] && bad="$bad design-taste-frontend-still-on"
   if [ -z "$bad" ]; then pass design_two_only
-  else fail design_two_only "still present:$bad"; fi
+  else fail design_two_only "problem:$bad"; fi
 }
 
 # Plugins that should be switched on everywhere. Tool plugins are per project.
-GLOBAL_PLUGINS="claude-council@hex-plugins code-review@claude-plugins-official github@claude-plugins-official playwright@claude-plugins-official skill-creator@claude-plugins-official superpowers@claude-plugins-official"
+GLOBAL_PLUGINS="claude-council@hex-plugins code-review@claude-plugins-official frontend-design@claude-plugins-official github@claude-plugins-official playwright@claude-plugins-official skill-creator@claude-plugins-official superpowers@claude-plugins-official"
 
 check_global_plugins() {
   local on
@@ -70,7 +74,7 @@ check_links_ok() {
 
 check_global_rules() {
   local f="$CLAUDE_HOME/CLAUDE.md" missing=""
-  for s in "Which skill for which job" "design-taste-frontend" "impeccable" "app-speed" "Never invent a number"; do
+  for s in "Which skill for which job" "frontend-design" "impeccable" "app-speed" "Never invent a number"; do
     grep -qF "$s" "$f" || missing="$missing [$s]"
   done
   grep -qF "use the frontend design skill" "$f" && missing="$missing [old vague design line still present]"
@@ -82,7 +86,8 @@ check_added_skills() {
   local missing="" s
   # Every skill named in the "which skill for which job" table must be installed.
   for s in $(sed -n '/^## Which skill/,/^## Facts/p' "$REPO/setup/CLAUDE.md" | grep '^|' | grep -oE '`[a-z0-9-]+`' | tr -d '`' | sort -u); do
-    [ -f "$CLAUDE_HOME/skills/$s/SKILL.md" ] || missing="$missing $s"
+    # A skill counts as installed if it is in the skills folder or comes with a plugin.
+    [ -f "$CLAUDE_HOME/skills/$s/SKILL.md" ] || ls "$CLAUDE_HOME"/plugins/cache/*/*/*/skills/"$s"/SKILL.md >/dev/null 2>&1 || missing="$missing $s"
   done
   if [ -z "$missing" ]; then pass added_skills
   else fail added_skills "named in the rules but not installed:$missing"; fi
@@ -105,10 +110,12 @@ check_factory_habits() {
   need review.md "Regressions";          need review.md "Tests still needed"
   need polish-ui.md "impeccable";        need polish-ui.md "web-design-guidelines"
   need start-project.md '`Skill:` line'; need enhance-project.md '`Skill:` line'
+  need implement.md "systematic-debugging"; need start-project.md "Flow and habits"
+  need enhance-project.md "Flow and habits"; need understand.md "Superpowers"; need plan.md "Superpowers"
   # Strangers use these commands without my skills, so every mention of one
   # of my skills must be conditional ("if the ... skill is installed").
   local unconditional
-  unconditional=$(grep -n -E "impeccable|design-taste-frontend|app-speed|deep-research\` skill" "$c"/*.md | grep -v -E "[Ii]f .*installed" | cut -c1-120)
+  unconditional=$(grep -n -E "[Ss]uperpowers|impeccable|frontend-design|design-taste-frontend|app-speed|deep-research\` skill" "$c"/*.md | grep -v -E "[Ii]f .*installed" | cut -c1-120)
   [ -n "$unconditional" ] && missing="$missing [unconditional skill mention: $unconditional]"
   if [ -z "$missing" ]; then pass factory_habits
   else fail factory_habits "$missing"; fi

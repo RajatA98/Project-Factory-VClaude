@@ -9,15 +9,15 @@ understanding and should be checked before reinstalling.
 
 | Skill | Its one job | Source |
 |---|---|---|
-| `design-taste-frontend` | Design direction and building screens | Source not recorded (the "Taste Skill" collection, believed `github.com/Leonxlnx/taste-skill`) |
 | `impeccable` | Design review, polish, accessibility audit, writing `DESIGN.md` | Source not recorded (believed `impeccable.style`, `github.com/pbakaus/impeccable`). Version 4.3.1, Apache 2.0 |
 | `emil-design-eng` | Animation and interaction details on one element | `github.com/emilkowalski/skills`, folder `skills/emil-design-eng`, commit `82d613b`. MIT. Copied by hand |
 | `choreograph` | Several elements animating together. `emil-design-eng` refers to it | Same repo, folder `skills/choreograph`, commit `82d613b`. MIT. Copied by hand |
 | `web-design-guidelines` | A fixed checklist for reviewing a screen | `github.com/vercel-labs/agent-skills`, folder `skills/web-design-guidelines`, commit `18e8440`. README says MIT. Copied by hand |
-| `imagegen-frontend-web` | Pictures of website designs | Source not recorded (same collection as `design-taste-frontend`) |
+| `imagegen-frontend-web` | Pictures of website designs | Source not recorded (the "Taste Skill" collection, believed `github.com/Leonxlnx/taste-skill`) |
 | `imagegen-frontend-mobile` | Pictures of mobile app screens | Source not recorded (same collection) |
 | `brandkit` | Pictures of brand boards and logo systems | Source not recorded (same collection) |
 | `full-output-enforcement` | Forces complete, untruncated output. Switched off | Source not recorded (same collection) |
+| `design-taste-frontend` | Design direction and building screens. Switched off: Anthropic's `frontend-design` plugin has this job now | Source not recorded (same collection) |
 | `deep-research` | Research with sources | `github.com/199-biotechnologies/claude-deep-research-skill` |
 | `code-review` | Reviewing code | `github.com/supercent-io/skills-template` |
 
@@ -28,6 +28,7 @@ linked into `~/.claude/skills/`.
 
 | Plugin | Its job | Marketplace |
 |---|---|---|
+| `frontend-design` | Design direction and building screens. Made by Anthropic | `claude-plugins-official` |
 | `superpowers` | Working habits: brainstorm, plan, test first, debug | `claude-plugins-official` |
 | `claude-council` | Second opinions from other AI models | `hex-plugins` (`github.com/hex/claude-marketplace`) |
 | `code-review` | Reviewing a pull request | `claude-plugins-official` |
@@ -45,7 +46,6 @@ tool: `claude plugin enable <name> --scope project`.
 | `stripe`, `supabase`, `vercel`, `linear`, `figma` | `claude-plugins-official` |
 | `product-management` | `knowledge-work-plugins` (`github.com/anthropics/knowledge-work-plugins`) |
 | `rea` | `rea` (`github.com/morluto/rea`) |
-| `frontend-design` | `claude-plugins-official`. Off: its job is covered by the two design skills |
 
 ## Automatic design checks
 

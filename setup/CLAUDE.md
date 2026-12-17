@@ -3,6 +3,8 @@
 ## Project Factory
 For new projects, use `/start-project`. For existing codebases, use `/enhance-project`. These skills own the full pipeline (Understand → PRD → Presearch → Decide → Plan → Implement → Review → Test-QA → Ship), the approval gates, the TDD protocol, and the artifact layout under `./factory/artifacts/`. Don't reproduce that workflow here — invoke the skill.
 
+**Factory and Superpowers.** The factory owns the flow; Superpowers owns the habits inside the build (test first, find the cause of a bug before fixing it, show proof before saying done). Inside a factory run, do not run Superpowers' brainstorming or plan-writing skills: Understand and Plan already do those jobs. Outside a factory run, use Superpowers as normal.
+
 Learning commands available any time: `/teach`, `/reflect`, `/interview`.
 
 ## Which skill for which job
@@ -10,7 +12,7 @@ Before starting a task, find its row and load that skill first. When handing wor
 
 | The task | Skill |
 |---|---|
-| Deciding how a screen should look, and building it | `design-taste-frontend` |
+| Deciding how a screen should look, and building it | `frontend-design` (Anthropic's plugin) |
 | Reviewing, polishing or auditing a screen; writing a project's `DESIGN.md` | `impeccable` |
 | Animation and transitions on one element (press, hover, popover, easing) | `emil-design-eng` |
 | Several elements animating together (staggered lists, entrances, view swaps) | `choreograph` |

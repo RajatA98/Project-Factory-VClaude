@@ -156,7 +156,7 @@ This is the one approval that starts the whole build. Explain it plainly:
 
 Then launch implementation:
 
-- For each phase in `PROJECT_PLAN.md`, launch a background `Agent` with `isolation: "worktree"` to implement that phase following the `/implement` 7-step TDD protocol (tests first, then the smallest correct code, then integration tests for the phase). Each agent reads `PROJECT_PLAN.md` and `LOCKED_DECISIONS.md` and returns a summary of what it built, files changed, and test results. Each agent's instructions must also include: (a) the phase's `Skill:` line from `PROJECT_PLAN.md`, with "load this skill before writing code if it is installed"; (b) for a phase that builds a screen, "read `DESIGN.md` first" and the screenshot check from `/implement` Step 6; (c) "if you stop early, end your reply with a handoff note under the headings Goal, Current State, Active Files, Changes Made, Failed Attempts, Next Steps". When an agent returns a handoff note, write it to `factory/artifacts/HANDOFF.md` in the main checkout yourself (one section per paused phase) — a file the agent writes inside its own worktree is lost if that worktree is not merged.
+- For each phase in `PROJECT_PLAN.md`, launch a background `Agent` with `isolation: "worktree"` to implement that phase following the `/implement` 7-step TDD protocol (tests first, then the smallest correct code, then integration tests for the phase). Each agent reads `PROJECT_PLAN.md` and `LOCKED_DECISIONS.md` and returns a summary of what it built, files changed, and test results. Each agent's instructions must also include: (a) the phase's `Skill:` line from `PROJECT_PLAN.md`, with "load this skill before writing code if it is installed"; (b) for a phase that builds a screen, "read `DESIGN.md` first" and the screenshot check from `/implement` Step 6; (c) "if you stop early, end your reply with a handoff note under the headings Goal, Current State, Active Files, Changes Made, Failed Attempts, Next Steps"; (d) "if the Superpowers plugin is installed, use its test-driven-development, systematic-debugging and verification-before-completion skills for how you write tests, fix failures and confirm the work, and do not run its brainstorming, plan-writing or worktree skills, because the factory has already done those steps". When an agent returns a handoff note, write it to `factory/artifacts/HANDOFF.md` in the main checkout yourself (one section per paused phase) — a file the agent writes inside its own worktree is lost if that worktree is not merged.
 - **Respect dependencies:** phases that depend on earlier phases run **sequentially** (and the earlier phase's worktree is merged before the dependent one starts, so it builds on real code). Independent phases may run in parallel. Use the dependency structure from the plan.
 
 #### Autonomous build stop conditions
@@ -212,7 +212,7 @@ Present the findings in chat, highlighting anything Critical/High. **Fix Critica
 
 > Now let me run a debugging pass — actually exercising the code to catch bugs the tests didn't.
 
-Launch an `Agent` to verify the running system. It should:
+Launch an `Agent` to verify the running system. If the Superpowers plugin is installed, tell the agent to use its systematic-debugging skill; either way, it must find the cause of each bug before changing code. It should:
 
 1. Read `PROJECT_PLAN.md`, `IMPLEMENTATION_LOG.md`, and the source.
 2. Run the test suite and, where feasible, exercise the core flows end-to-end (start the app/services, hit the main paths from the PRD's Core Flows).
@@ -300,6 +300,8 @@ Once the kickoff is approved, implementation runs in background worktree agents 
 
 ### G. Background agents must follow TDD
 Every implementation agent follows the 7-step TDD protocol from `/implement` — tests first, then the smallest correct code, then integration tests. No shortcuts because it runs in the background.
+
+**Flow and habits.** The factory owns the flow; if the Superpowers plugin is installed, it owns the habits inside the build (test first, find the cause before fixing, show proof before saying done). During a factory run, Understand takes the place of its brainstorming skill and Plan takes the place of its plan-writing skill, if that plugin is installed, so do not run those on top of the factory's phases.
 
 ### H. Respect plan dependencies when building
 Run dependent phases sequentially and merge each completed worktree before starting a phase that builds on it. Run independent phases in parallel where safe. Resolve any merge conflicts before moving on.

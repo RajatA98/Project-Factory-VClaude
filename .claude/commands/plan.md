@@ -31,7 +31,7 @@ You know what to build (PRD) and what tools to use (Locked Decisions). Now you n
 
 ### Step 1: Read the PRD and Locked Decisions
 
-Understand the full scope of what needs to be built and which technologies will be used.
+Understand the full scope of what needs to be built and which technologies will be used. `PROJECT_PLAN.md` is the one plan for the project: if the Superpowers plugin is installed, do not also write a second plan with its plan-writing skill.
 
 ### Step 2: Define the build order
 

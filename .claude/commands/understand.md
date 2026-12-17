@@ -51,6 +51,8 @@ Before building anything, you need to understand what you are building and why. 
 
 ### Step 1: Acknowledge the idea
 
+This interview is the factory's idea-clarifying step. If the Superpowers plugin is installed, do not also run its brainstorming skill for the same idea.
+
 Read whatever the user has shared. Restate it back in your own words to confirm you understand the starting point. If the user has not shared anything yet, ask them to describe their idea.
 
 ### Step 2: Ask discovery questions one at a time

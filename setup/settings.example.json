@@ -8,7 +8,8 @@
     "defaultMode": "auto"
   },
   "skillOverrides": {
-    "full-output-enforcement": "off"
+    "full-output-enforcement": "off",
+    "design-taste-frontend": "off"
   },
   "hooks": {
     "PostToolUse": [
@@ -38,7 +39,7 @@
     ]
   },
   "enabledPlugins": {
-    "frontend-design@claude-plugins-official": false,
+    "frontend-design@claude-plugins-official": true,
     "vercel@claude-plugins-official": false,
     "claude-council@hex-plugins": true,
     "superpowers@claude-plugins-official": true,

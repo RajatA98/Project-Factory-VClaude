@@ -140,7 +140,7 @@ This repo is also where I keep my own Claude Code setup, so it is saved in one p
 
 | File | What it is |
 |------|-----------|
-| `setup/CLAUDE.md` | My global rules, including which skill is used for which job |
+| `setup/CLAUDE.md` | My global rules, including which skill is used for which job (the table below, as Claude reads it) |
 | `setup/skills/` | Skills I wrote: `app-speed` and four `rag-` skills |
 | `setup/THIRD_PARTY.md` | Skills and plugins from other people, and where each comes from |
 | `setup/settings.example.json` | A cleaned copy of my settings, for reference |
@@ -151,4 +151,44 @@ This repo is also where I keep my own Claude Code setup, so it is saved in one p
 
 On a new computer: clone this repo, then run `bash setup/install.sh`. To verify at any time: `bash setup/check.sh`. After editing a command in `.claude/commands/`, run `bash setup/sync-codex.sh` so Codex gets the same version.
 
-You are welcome to borrow from `setup/`, but it is one person's choices, not part of the factory. The factory commands work without any of it.
+### What keeps the output from looking like slop
+
+"Slop" here means work that looks or reads machine-made: generic screens, untested code, made-up numbers. Each piece below has one job. `setup/THIRD_PARTY.md` says where to get each one.
+
+**Design**
+
+| Piece | Its one job |
+|-------|-------------|
+| `frontend-design` (Anthropic's plugin) | Decide how a screen should look, and build it |
+| `impeccable` | Review, polish and audit a screen. It also runs a quick automatic check after every screen edit |
+| `emil-design-eng` | Animation on one element (press, hover, popover) |
+| `choreograph` | Several elements animating together |
+| `web-design-guidelines` | A fixed checklist for a finished screen (forms, focus, touch, accessibility) |
+| A `DESIGN.md` file in each project | The project's own colours, type, spacing and motion. It beats every skill's default taste |
+| Screenshot check | Each screen is captured at desktop and phone width and compared with `DESIGN.md` before it counts as done |
+
+**Code**
+
+| Piece | Its one job |
+|-------|-------------|
+| `superpowers` plugin | Working habits inside the build (the factory owns the overall flow): talk the idea through, write a plan, write the test first, find the cause of a bug before fixing it, show proof before saying "done" |
+| `code-review` (skill and plugin) | Review code and pull requests |
+| `claude-council` plugin | Get a second opinion from another AI model on a big decision |
+| `app-speed` | Fix a slow app by measuring first, then trying the cheapest fix first |
+| `deep-research` | Research with sources |
+| `playwright` plugin | Drive a real browser for screenshots and tests |
+
+**Rules, in `setup/CLAUDE.md` and the factory commands**
+
+- One job, one skill. Two skills never share a job.
+- Never invent a number, price, date or quote.
+- Every code review answers four questions with evidence: is this the most secure approach, is it the most efficient, did anything that used to work break, and which tests are still needed.
+
+### If you are borrowing this setup
+
+- **For the factory only,** you need nothing from `setup/`. The commands in `.claude/commands/` work on their own, and use the skills above only if you have them.
+- **`bash setup/install.sh` replaces your own global rules file** (`~/.claude/CLAUDE.md`) and any command with the same name, with links into this repo. It saves your originals in `~/.claude/backups-setup/` first. Read `setup/CLAUDE.md` before running it: it tells Claude to explain things as if to a non-technical reader, which you may not want.
+- **`setup/check.sh` checks my computer against my choices.** It will report failures on yours until you install the same skills and plugins.
+- **Do not copy the `permissions` block** in `setup/settings.example.json` without deciding it for yourself. It lets Claude edit files and run commands without asking.
+
+It is one person's choices, not part of the factory.
