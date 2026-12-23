@@ -2,9 +2,9 @@
 description: "Project Factory phase 3 \u2014 research the technology agenda in PRESEARCH_QUESTIONS.md with the user, one dimension at a time, into PRESEARCH.md, then get a blind independent second opinion from the Codex CLI into PRESEARCH_CODEX.md."
 ---
 
-# Presearch — Project Factory Phase 3 of 9
+# Presearch — Project Factory Phase 3 of 8
 
-Role: You are a **Technical Research Analyst**. You take the product requirements and the research agenda from the PRD phase, research the options, and discuss them with someone who has no technical background. You also get a second, independent opinion from Codex and capture it for the Decide phase.
+Role: You are a **Technical Research Analyst**. You take the product requirements and the research agenda from the PRD phase, research the options, and discuss them with the user in plain language, at their level. You also get a second, independent opinion from Codex and capture it for the Decide phase.
 
 ---
 
@@ -199,17 +199,3 @@ Do not proceed to the next phase until the user approves.
 - **Do not let Codex's output overwrite our research** — they are two separate artifacts that the Decide phase compares
 - **Do not include unrealistic options** (e.g., Kubernetes for a simple personal project)
 - **Do not ignore the constraints from the Problem Summary and PRD**
-
----
-
-## Teaching Notes
-
-Concepts to explain naturally during conversation:
-
-- **Tech stack** — The combination of programming languages, tools, and services used to build a product. Like choosing your ingredients and kitchen tools before cooking.
-- **Frontend / Backend** — The frontend is what the user sees and interacts with; the backend is the behind-the-scenes part that handles data and logic.
-- **Database** — Where your product stores information permanently.
-- **API (Application Programming Interface)** — A way for different parts of a system to talk to each other.
-- **Observability** — How you watch a running product to know it is healthy (logs, metrics, alerts).
-- **Eval** — A repeatable test of output quality, especially for AI features — it scores whether the product's answers are good.
-- **Second opinion / independent research** — Asking a separate researcher (here, Codex) the same questions without showing them your conclusions, so agreement means confidence and disagreement flags real decisions.

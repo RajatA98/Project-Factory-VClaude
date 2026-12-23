@@ -5,11 +5,38 @@
       "Edit",
       "Bash"
     ],
-    "defaultMode": "auto"
+    "defaultMode": "auto",
+    "deny": [
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(git push * +*)",
+      "Bash(vercel --prod*)",
+      "Bash(vercel * --prod*)",
+      "Bash(vercel promote*)",
+      "Bash(netlify deploy * --prod*)",
+      "Bash(netlify deploy --prod*)",
+      "Bash(fly deploy*)",
+      "Bash(flyctl deploy*)",
+      "Bash(railway up*)",
+      "Bash(firebase deploy*)",
+      "Bash(wrangler deploy*)",
+      "Bash(supabase db push*)",
+      "Bash(supabase db reset --linked*)",
+      "Bash(npm publish*)",
+      "Bash(terraform apply*)",
+      "Bash(terraform destroy*)",
+      "Read(//**/.env)",
+      "Read(//**/.env.local)",
+      "Read(//**/.env.production)",
+      "Read(//**/.env.*.local)"
+    ]
   },
   "skillOverrides": {
     "full-output-enforcement": "off",
-    "design-taste-frontend": "off"
+    "design-taste-frontend": "off",
+    "code-review": "off"
   },
   "hooks": {
     "PostToolUse": [
@@ -33,6 +60,18 @@
             "command": "[ ! -f \"$HOME/.claude/skills/impeccable/scripts/impeccable\" ] || \"$HOME/.claude/skills/impeccable/scripts/impeccable\" hook",
             "timeout": 30,
             "statusMessage": "Design deep pass"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "mcp__.*[Ss]upabase.*|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f \"$HOME/.claude/hooks/db_guard.py\" ] || python3 -I \"$HOME/.claude/hooks/db_guard.py\"",
+            "timeout": 5
           }
         ]
       }

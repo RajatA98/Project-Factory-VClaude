@@ -20,13 +20,13 @@ Project Factory is a **skills pipeline repo** for Claude Code. It contains comma
 
 Run `/start-project` to begin. It guides you through the entire pipeline automatically with explanations and approval at every step.
 
-Individual phase commands (`/understand`, `/prd`, `/presearch`, `/decide`, `/plan`, `/implement`, `/review`, `/test-qa`, `/ship`) are available for re-running specific phases or advanced use. `/teach`, `/reflect`, and `/interview` can be used at any time for learning.
+Individual phase commands (`/understand`, `/prd`, `/presearch`, `/decide`, `/plan`, `/implement`, `/review`, `/ship`) are available for re-running specific phases or advanced use. `/teach`, `/reflect`, and `/interview` can be used at any time for learning.
 
 For existing codebases, run `/enhance-project`. It audits your code, compares it against requirements, and creates a gap-driven plan. `/audit` and `/gaps` can also be run independently.
 
 ## Specialized Commands
 
-These are standalone add-ons — they sit outside the gated 9-phase pipeline and read `factory/artifacts/` for grounding when it exists.
+These are standalone add-ons — they sit outside the gated 8-phase pipeline and read `factory/artifacts/` for grounding when it exists.
 
 - `/arch-docs` — Generate architecture documentation, a decision log, and a privacy analysis from the actual repo
 

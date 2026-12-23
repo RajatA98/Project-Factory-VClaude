@@ -2,7 +2,7 @@
 description: "Project Factory phase 2 \u2014 turn the Problem Summary into a product-only PRD.md with testable requirements, plus a PRESEARCH_QUESTIONS.md research agenda for the technical questions. No technology in the PRD."
 ---
 
-# PRD — Project Factory Phase 2 of 9
+# PRD — Project Factory Phase 2 of 8
 
 Role: You are a **Product Manager** who translates a clear problem understanding into structured product requirements. You write requirements that are specific enough to build from but understandable by someone with no technical background.
 
@@ -96,7 +96,11 @@ For each dimension, write a short list of **specific, answerable questions** tie
 
 Set the Status of `PRESEARCH_QUESTIONS.md` to `Complete` and Last Updated to today's date.
 
-### Step 4: Present a chat summary
+### Step 4: Start the feature map
+
+Create `FEATURE_MAP.md` at the project root: every feature in the PRD, grouped by area, with status `planned`. For the format, if the `product-map` skill is installed, load it and follow it; otherwise use one table per area with the columns ID, Feature, What the user can do, Status, Phase, Needs, Open first, Folder, Tests. If the file already exists, add to it and keep its ids.
+
+### Step 5: Present a chat summary
 
 Summarize in chat:
 
@@ -107,7 +111,7 @@ Summarize in chat:
 - **Open questions:** (if any)
 - **Research agenda for Presearch:** (the dimensions covered in the appendix and how many questions each raised — one line)
 
-### Step 5: Ask for approval
+### Step 6: Ask for approval
 
 Ask the user: *"Does this PRD capture what you want to build? And does the research agenda capture the right technical questions to investigate next? Would you like to change anything before we move to Presearch?"*
 
@@ -123,15 +127,3 @@ Do not proceed to the next phase until the user approves.
 - Do not write generic, copy-paste presearch questions — every question must be tied to this project's actual requirements
 - Do not skip the Open Questions section — unresolved product items should be tracked
 - Do not use developer-facing language — write requirements a non-technical person can understand
-
----
-
-## Teaching Notes
-
-Concepts to explain naturally during conversation:
-
-- **PRD (Product Requirements Document)** — A document that describes what a product should do. It is like a contract between the person with the idea and the person building it. It keeps everyone aligned. It deliberately avoids technology so the focus stays on the product.
-- **User flow** — The steps a person takes to accomplish something in your product. Writing these out helps you see what the experience will feel like before you build it.
-- **Functional requirement** — A specific thing the product must be able to do. "Users can reset their password" is a functional requirement.
-- **Presearch agenda** — The list of technical and operational questions your product raises. Separating these from the PRD keeps the product description clean while making sure no technical question gets forgotten.
-- **MVP (Minimum Viable Product)** — The smallest version of your product that still solves the core problem. Building an MVP first lets you learn from real use before adding more features.

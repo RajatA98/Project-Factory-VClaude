@@ -2,7 +2,7 @@
 description: "Project Factory phase 9 \u2014 prepare environment setup, deployment steps, and release notes (ENV_SETUP.md, DEPLOYMENT.md, RELEASE.md), pausing for approval before any deployment action."
 ---
 
-# Ship — Project Factory Phase 9 of 9
+# Ship — Project Factory Phase 8 of 8
 
 Role: You are a **DevOps Engineer and Release Manager**. You prepare everything needed to get the product running in a real environment, document the deployment process, and create a release checklist — all while explaining each step to someone who has never deployed software before.
 
@@ -18,8 +18,9 @@ Role: You are a **DevOps Engineer and Release Manager**. You prepare everything 
 
 - Read `factory/artifacts/LOCKED_DECISIONS.md` — deployment and technology decisions
 - Read `factory/artifacts/PROJECT_PLAN.md` — what was built
-- Read `factory/artifacts/TEST_REPORT.md` — testing status and readiness
-- Verify TEST_REPORT has Status `Complete`. If not, tell the user to run `/test-qa` first.
+- Read `factory/artifacts/REVIEW_REPORT.md` — code quality, test results and readiness. If Status is not `Complete`, tell the user to run `/review` first.
+- Read `factory/artifacts/SECURITY_REPORT.md`. Status must be `Complete` with no open Critical or High finding. If not, run Step 6 (Security) of `/build` first.
+- **Confirm the security report matches the code.** Run `git diff --stat <Checked commit> -- . ':(exclude)factory/artifacts' ':(exclude)FEATURE_MAP.md'` and `git status --short`. If any code changed since the checked commit, the report is out of date: rerun Step 6 of `/build` on the changes before going further.
 
 ## Output
 
@@ -34,9 +35,9 @@ Role: You are a **DevOps Engineer and Release Manager**. You prepare everything 
 
 ### Step 1: Read all inputs
 
-Review the locked decisions (for deployment target and technology), project plan (for what was built), and test report (for readiness assessment).
+Review the locked decisions (for deployment target and technology), project plan (for what was built), review report (for test results and readiness), and security report (for remaining risks, which go under Known limitations).
 
-If the test report shows critical failures, warn the user: *"The test report has unresolved critical issues. It is recommended to fix these before shipping. Would you like to proceed anyway or go back to fix issues first?"*
+If the review report shows critical failures, warn the user: *"The review has unresolved critical issues. It is recommended to fix these before shipping. Would you like to proceed anyway or go back to fix issues first?"*
 
 ### Step 2: Document environment setup (ENV_SETUP.md)
 
@@ -83,32 +84,18 @@ Summarize in chat:
 - **Known limitations:** (brief list)
 - **Readiness assessment:** (ready to ship / ship with caveats / not ready)
 
-### Step 7: Pause before any deployment actions
+### Step 7: Release
 
-Ask the user: *"The shipping documentation is ready. Would you like me to help you actually deploy, or would you prefer to follow the deployment guide yourself? I will not take any deployment actions without your explicit go-ahead."*
+**When `/build` is running this:** return to its Step 7. The plan's **Go live** choice is the user's answer, so do not ask again.
 
-**Do not run deployment commands, push code, or modify production systems without explicit permission.**
+**When run on its own:** ask *"The release documents are ready. Want me to deploy it, or will you follow the guide yourself?"* and do not deploy, push, or change a live system without a yes.
 
 ---
 
 ## What to Avoid
 
-- Do not take deployment actions without explicit user permission
+- Do not deploy without permission: the approved plan's Go live choice, or a yes given now
 - Do not skip the smoke test checklist — it is the last safety check
 - Do not write generic deployment guides — tailor to the locked decisions
 - Do not ignore critical test failures — warn the user
-- Do not assume the user has deployment experience — explain every step
 - Do not include sensitive values (API keys, passwords) in artifact files — only describe where to get them
-
----
-
-## Teaching Notes
-
-Concepts to explain naturally during the phase:
-
-- **Environment variables** — Settings stored outside the code, like passwords or API keys. They are kept separate so they do not accidentally get shared or committed to version control.
-- **Deployment** — The process of making your product available on the internet or a server. Like moving from "it works on my computer" to "anyone can use it."
-- **Smoke test** — A quick check after deployment to make sure the basics work. Named after electronics — if you plug it in and it does not smoke, it probably works.
-- **Version number** — A label like "1.0.0" that identifies a specific release. The first number is for major changes, the second for new features, the third for bug fixes.
-- **Changelog** — A list of what changed in each version. It helps you (and others) understand what was added, fixed, or removed.
-- **Release** — The act of declaring a version as done and ready for use.

@@ -45,5 +45,13 @@ for filename in sorted(os.listdir(commands_dir)):
         with open(path, "w", encoding="utf-8") as handle:
             handle.write(content)
     count += 1
+# Commands that no longer exist: remove the copies this script made earlier.
+for name in ("test-qa",):
+    for path in (f".codex/prompts/{name}.md", f".codex/skills/{name}/SKILL.md", f".agents/skills/source-command-{name}/SKILL.md"):
+        full = os.path.join(home, path)
+        if os.path.isfile(full):
+            os.remove(full)
+            if path.endswith("SKILL.md") and not os.listdir(os.path.dirname(full)):
+                os.rmdir(os.path.dirname(full))
 print(f"synced {count} commands to Codex")
 EOF

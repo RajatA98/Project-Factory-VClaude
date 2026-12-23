@@ -19,7 +19,7 @@ understanding and should be checked before reinstalling.
 | `full-output-enforcement` | Forces complete, untruncated output. Switched off | Source not recorded (same collection) |
 | `design-taste-frontend` | Design direction and building screens. Switched off: Anthropic's `frontend-design` plugin has this job now | Source not recorded (same collection) |
 | `deep-research` | Research with sources | `github.com/199-biotechnologies/claude-deep-research-skill` |
-| `code-review` | Reviewing code | `github.com/supercent-io/skills-template` |
+| `code-review` | Reviewing code. Switched off: `/review`, the `code-review` plugin and Superpowers cover this job | `github.com/supercent-io/skills-template` |
 
 `deep-research` and `code-review` are installed in `~/.agents/skills/` and
 linked into `~/.claude/skills/`.

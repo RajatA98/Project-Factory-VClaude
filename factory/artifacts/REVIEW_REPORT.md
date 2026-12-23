@@ -26,6 +26,26 @@
 
 <!-- Anything built that was not in the plan or PRD. -->
 
+## Test Results
+
+<!-- Tests that exist, pass, fail. Unit and integration coverage: what is covered, what is missing. -->
+
+## Most efficient approach?
+
+<!-- Which of the six causes of slowness apply, with a measurement. -->
+
+## Regressions?
+
+<!-- What could have broken, and which tests prove it did not. -->
+
+## Tests still needed?
+
+<!-- Specific untested behavior, most important first. -->
+
+## Manual Checklist
+
+- [ ] <!-- Check 1 -->
+
 ## Summary
 
 | Category    | Count |

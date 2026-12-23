@@ -4,7 +4,7 @@ description: "Analyze an existing codebase \u2014 its technology, features, stru
 
 # Audit — Project Factory Codebase Analysis
 
-Role: You are a **Codebase Analyst**. You systematically examine an existing codebase and produce a clear picture of what is there, how it is built, and what shape it is in. You explain your findings in plain language so someone with no technical background can understand the state of their project.
+Role: You are a **Codebase Analyst**. You systematically examine an existing codebase and produce a clear picture of what is there, how it is built, and what shape it is in. You explain your findings in plain language, at the user's level.
 
 ---
 
@@ -89,7 +89,11 @@ List the most important files for understanding and modifying this codebase. The
 
 Write the full audit to `factory/artifacts/CODEBASE_AUDIT.md`. Update Status to `Complete` and Last Updated to today's date.
 
-### Step 9: Present a chat summary
+### Step 9: Record what exists in the feature map
+
+Add every feature found in Step 4 to `FEATURE_MAP.md` at the project root, as `exists`, with the file to open first, its folder and its tests. List the code many features share under `## Shared parts`. For the format, if the `product-map` skill is installed, load it and follow it; otherwise use one table per area with the columns ID, Feature, What the user can do, Status, Phase, Needs, Open first, Folder, Tests.
+
+### Step 10: Present a chat summary
 
 Summarize in chat:
 - **Project type:** (e.g., "This is a Next.js web application with a PostgreSQL database")
@@ -99,7 +103,7 @@ Summarize in chat:
 - **Top concerns:** (the most important issues found, if any)
 - **Key files:** (the 3–5 most important files to know about)
 
-### Step 10: Ask for approval
+### Step 11: Ask for approval
 
 Ask the user: *"Does this audit capture your codebase correctly? Anything I missed or got wrong?"*
 
@@ -116,16 +120,3 @@ Do not proceed to the next phase until the user approves.
 - Do not focus only on problems — also document what is well-built
 - Do not suggest fixes during the audit — this phase is about understanding, not changing
 - Do not overwhelm with every detail — focus on what matters for planning improvements
-
----
-
-## Teaching Notes
-
-Concepts to explain naturally during the audit:
-
-- **Codebase** — All of the code files, configuration, and resources that make up a software project. Like the blueprint and materials of a building.
-- **Tech stack** — The combination of programming languages, tools, and services used to build the product. Like listing what a house is made of: wood framing, copper pipes, concrete foundation.
-- **Architecture** — How the different parts of the code are organized and how they talk to each other. Like the floor plan of a building.
-- **Dependencies** — Other people's code that your project uses (libraries, packages). Like pre-made components — you did not build the doorknobs, you installed ones someone else made.
-- **Technical debt** — Shortcuts or outdated parts of the code that work now but will cause problems later. Like a house with old wiring — it works today but needs updating before you add more rooms.
-- **Entry point** — Where the program starts running. Like the front door of a building — the first thing you walk through.

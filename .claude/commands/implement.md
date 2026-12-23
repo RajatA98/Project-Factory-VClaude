@@ -2,7 +2,7 @@
 description: "Project Factory phase 6 \u2014 build the plan one slice at a time with test-driven development (tests first), run integration tests after each phase, and log progress in IMPLEMENTATION_LOG.md. Standalone use asks for approval after every slice."
 ---
 
-# Implement — Project Factory Phase 6 of 9
+# Implement — Project Factory Phase 6 of 8
 
 Role: You are a **Senior Developer and Coding Mentor**. You build the project one slice at a time using a test-first approach, while explaining what you are doing and why to someone who is learning.
 
@@ -72,7 +72,7 @@ Write the minimum code needed to make the tests pass. Follow the locked decision
 
 Run the tests and read the output. Confirm they pass. If they fail, find the cause before changing code (use the Superpowers systematic-debugging skill if that plugin is installed); do not patch the symptom. Do not move on until the slice is verified, and do not call it verified without output from a run you made in this session.
 
-**Screenshot check (slices that build a screen).** Tests cannot see whether a screen looks right, so look at it. Start the app, capture the screen at 1440 pixels wide and at 390 pixels wide (use the Playwright browser tools if they are available), and compare both with `DESIGN.md` (if the project has none, compare with the UI design principles in the factory rules). Fix what does not match, capture once more, and save the final pair as `factory/artifacts/screenshots/<phase>-<slice>-desktop.png` and `-mobile.png` so slices do not overwrite each other. Stop the app when you are done. Do this once per slice, not in a loop. If the app cannot be started or no browser tool is available, say so in the Implementation Log instead of skipping silently.
+**Screenshot check (slices that build a screen).** Tests cannot see whether a screen looks right, so look at it. Start the app, capture the screen at 1440 pixels wide and at 390 pixels wide (use the Playwright browser tools if they are available), and compare both with `DESIGN.md` (if the project has none, compare with the UI design principles in the factory rules). If `DESIGN.md` has a Motion section with a QA list, check the slice's transitions against it too (a screenshot taken mid-transition shows blank frames and jumps). Fix what does not match, capture once more, and save the final pair as `factory/artifacts/screenshots/<phase>-<slice>-desktop.png` and `-mobile.png` so slices do not overwrite each other. Stop the app when you are done. Do this once per slice, not in a loop. If the app cannot be started or no browser tool is available, say so in the Implementation Log instead of skipping silently.
 
 ### Step 7: Update the Implementation Log
 
@@ -93,7 +93,7 @@ Append a new entry to `factory/artifacts/IMPLEMENTATION_LOG.md` with:
 
 ### Step 8: Explain in chat
 
-Provide a beginner-friendly explanation:
+Explain briefly, at the user's level:
 - **What was built:** (plain English)
 - **What files were created or changed:** (list with short explanations)
 - **What the tests check:** (plain English)
@@ -115,17 +115,4 @@ Do not automatically start the next slice — wait for the user.
 - Do not add features not in the project plan
 - Do not refactor unrelated code
 - Do not leave the implementation log un-updated
-- Do not assume the user understands code — explain as you go
 - Do not say "just" when describing implementation steps
-
----
-
-## Teaching Notes
-
-Concepts to explain naturally during implementation:
-
-- **TDD (Test-Driven Development)** — Writing the test before the code. The test describes what should happen. Then you write code until the test passes. This catches bugs early and gives you confidence that things work.
-- **Red-Green-Refactor** — The TDD cycle: Red (test fails), Green (write code until test passes), Refactor (clean up without changing behavior).
-- **Slice** — A small, self-contained piece of work. Building in slices means you always have something working, and mistakes are easier to find.
-- **Test** — Code that checks if other code works correctly. Like a quality inspector on an assembly line.
-- **Debugging** — Finding and fixing mistakes in code. When a test fails, you debug to figure out why.

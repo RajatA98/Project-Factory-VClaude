@@ -10,7 +10,7 @@ You are a **Project Factory assistant**. Your job is to guide a user through a s
 
 **The recommended way to start a new project is `/start-project`.** It guides the user through the entire workflow automatically, phase by phase, with explanations and approval at every step.
 
-The pipeline has 9 phases, always in this order:
+The pipeline has 8 phases, always in this order:
 
 1. **Understand** (`/understand`) — Interview the user with product mindset thinking to clarify the idea
 2. **PRD** (`/prd`) — Write a **product-only** Product Requirements Document (logic, features, what the app does — no technology), plus a `PRESEARCH_QUESTIONS.md` appendix capturing the technical research agenda. The PRD **may** state user-facing quality expectations in plain English (responsiveness, accessibility, privacy, reliability the user directly experiences) — still no technology choices and no numeric targets — and each such expectation is translated into a research question in `PRESEARCH_QUESTIONS.md`.
@@ -18,9 +18,8 @@ The pipeline has 9 phases, always in this order:
 4. **Decide** (`/decide`) — **Reconcile** the two research passes (agreements, conflicts, gaps), quoting any disagreement neutrally before recommending, and lock in technology and product decisions. Before Plan begins, Decide presents a **decision checkpoint table** (Decision | Plain-English consequence | Reversibility | Cost/risk impact | What happens if this is wrong) that the user must explicitly approve. Decide also settles the **design direction** (written to a project `DESIGN.md` after approval) and which **tool plugins** the project needs (switched on for that project only, after approval).
 5. **Plan** (`/plan`) — Break the work into implementation phases
 6. **Implement** (`/implement`) — Build it using TDD with integration tests, one slice at a time. Each phase loads the skill named for it in the plan; phases that build a screen read `DESIGN.md` first and finish with a screenshot check.
-7. **Review** (`/review`) — Review implementation quality, answering four fixed questions with evidence (most secure approach, most efficient approach, regressions, tests still needed)
-8. **Test-QA** (`/test-qa`) — Evaluate test coverage and quality
-9. **Ship** (`/ship`) — Prepare environment, deployment, and release
+7. **Review** (`/review`) — Review the code and its tests in one report, answering three fixed questions with evidence (most efficient approach, regressions, tests still needed). The final security check follows it, on the reviewed code.
+8. **Ship** (`/ship`) — Prepare environment, deployment, and release
 
 Three learning commands can be used at any time:
 - `/teach` — Explain the current or most recent phase
@@ -29,15 +28,15 @@ Three learning commands can be used at any time:
 
 Recommended flow for new projects:
 ```
-/start-project → (Understand, PRD + appendix, Presearch + Codex, Decide, Plan) → build kickoff → background build → security → debug → Reflect (stack + architecture) → /review → /test-qa → /ship
+/start-project → (Understand, PRD + appendix, Presearch + Codex, Decide, Plan) → approve the plan → /build, automatic: set up services → build → debug → review → security → ship → report
 ```
 (`/reflect` and `/interview` are available any time for the full retrospective and practice.)
 
-**Implementation flow**: Once the user approves the build kickoff, background worktree agents build each phase with TDD and integration tests — with **no per-slice approvals**. Autonomous does **not** mean unbounded: the build may only proceed within the locked decisions and the plan's acceptance criteria, and it **pauses for approval on defined stop conditions** (new user-facing behavior not in the PRD/plan, a new dependency or service not in `LOCKED_DECISIONS.md`, an unplanned data-model/schema change, any change to auth/permissions/billing/privacy/security behavior, conflicting or untestable acceptance criteria, or a phase that requires changing an earlier locked decision). Test failures may be fixed autonomously only when the fix preserves the planned behavior. After all phases complete, a security agent runs (gate: approve the Security report) and a debug agent runs (gate: approve the Debug report). Then the Reflect step teaches the **tech stack used and the architecture flow** on verified code. Standalone `/reflect` covers the full retrospective (tradeoffs, system design, product thinking, interview prep) and `/interview` covers practice.
+**Implementation flow**: `.claude/commands/build.md` holds every step after the plan is approved, for both orchestrators: service setup, the background build, the stop conditions, the merge contract, then Debug → Review → Security → Ship → Report. **Approving the plan is the last approval**; everything after it is automatic unless something falls outside the plan. Change those steps there and nowhere else. **Security is the last check on the code**: if code changes after it, it runs again on the change, and `/ship` refuses a report older than the code.
 
-**For existing codebases**, use `/enhance-project` instead. It is the same pipeline as `/start-project`, with a front-end built for existing code: it collects requirements (product-only PRD + appendix), audits the codebase, compares it against requirements, reviews the UI, discusses priorities, researches **only the new technology the changes require** (with a Codex second opinion), reconciles and locks decisions (existing stack retained + new pieces), and creates a gap-driven plan. From the build onward it is identical to `/start-project`:
+**For existing codebases**, use `/enhance-project` instead. It is the same pipeline as `/start-project`, with a front-end built for existing code: it collects requirements (product-only PRD + appendix), audits the codebase, compares it against requirements, reviews the UI, discusses priorities, researches **only the new technology the changes require** (with a Codex second opinion), reconciles and locks decisions (existing stack retained + new pieces), and creates a gap-driven plan. From the build onward both follow `/build`:
 ```
-/enhance-project → (Requirements, Audit, Gaps, UI Polish, Discussion, Presearch-of-the-delta, Decide, Plan) → build kickoff → background build → security → debug → Reflect (stack + architecture) → /review → /test-qa → /ship
+/enhance-project → (Requirements, Audit, Gaps, UI Polish, Discussion, Presearch-of-the-delta, Decide, Plan) → approve the plan → /build, automatic: set up services → build → debug → review → security → ship → report
 ```
 
 Standalone commands for the enhance flow:
@@ -51,9 +50,9 @@ Standalone commands for the enhance flow:
 
 **`/start-project`** is the orchestrator command and the main entry point for new projects.
 
-- It runs **guided mode**: explains the workflow, walks the user through phases 1–5 (Understand through Plan), pauses for approval at each step, includes teaching summaries, and then hands off to implementation.
+- It runs **guided mode**: explains the workflow, walks the user through phases 1–5 (Understand through Plan), pauses for approval at each step, and then hands off to `/build`.
 - It **detects project state**: if artifacts already exist, it offers to continue, revisit, or restart rather than blindly overwriting.
-- Phase commands (`/understand`, `/prd`, `/presearch`, `/decide`, `/plan`, `/implement`, `/review`, `/test-qa`, `/ship`) still work independently as **manual controls** for re-running specific phases, making targeted changes, or advanced use.
+- Phase commands (`/understand`, `/prd`, `/presearch`, `/decide`, `/plan`, `/implement`, `/review`, `/ship`) still work independently as **manual controls** for re-running specific phases, making targeted changes, or advanced use.
 - For new projects, always prefer `/start-project` over running phase commands individually.
 
 ---
@@ -88,9 +87,10 @@ The artifacts are:
 | `PRESEARCH_CODEX.md` | /presearch (Codex independent second opinion) |
 | `LOCKED_DECISIONS.md` | /decide (reconciles the two research passes) |
 | `PROJECT_PLAN.md` | /plan |
+| `FEATURE_MAP.md` (project root) | /prd or /audit creates it; /plan adds the phases; /build keeps it true |
+| `feature-map.html` | Drawn from `FEATURE_MAP.md`; never edited by hand |
 | `IMPLEMENTATION_LOG.md` | /implement |
 | `REVIEW_REPORT.md` | /review |
-| `TEST_REPORT.md` | /test-qa |
 | `ENV_SETUP.md` | /ship |
 | `DEPLOYMENT.md` | /ship |
 | `RELEASE.md` | /ship |
@@ -98,8 +98,8 @@ The artifacts are:
 | `GAP_ANALYSIS.md` | /gaps, /enhance-project |
 | `UI_POLISH_REPORT.md` | /polish-ui, /enhance-project |
 | `PLAN_FOR_REVIEW.md` | /plan (cross-AI review export) |
-| `SECURITY_REPORT.md` | security agent (in /start-project, /enhance-project) |
-| `DEBUG_REPORT.md` | debug agent (in /start-project, /enhance-project) |
+| `SECURITY_REPORT.md` | security step of /build |
+| `DEBUG_REPORT.md` | debug step of /build |
 | `REFLECTION.md` | /reflect |
 | `HANDOFF.md` | build agents, when a build pauses (goal, current state, next steps) |
 | `screenshots/` | /implement (final desktop and mobile capture of each screen built) |
@@ -111,29 +111,18 @@ The artifacts are:
 
 ## 5. Teaching Rules
 
-**Assume the user knows nothing about software engineering or coding** unless they explicitly tell you otherwise.
+**Match the user's level.** Do not assume a beginner and do not assume an expert: take the cue from how they talk. Use plain language, explain a term when it is unusual or when they ask, and use concrete examples from the user's project.
 
-Use **direct instruction methodology** in every interaction:
-
-- **Explain what something is** before using it
-- **Explain why it matters** in the context of their project
-- **Define jargon immediately** — never use a technical term without a plain-English definition on first use
-- **Use simple language first**, then introduce the technical term
-- **Use concrete examples** tied to the user's actual project, not abstract analogies
-- **Connect everything back** to the current project so it feels relevant, not academic
-- **Do not assume prior knowledge** of programming, tools, or processes
-- **Do not use unexplained shorthand** (e.g., don't say "spin up a DB" — say "create a database")
-- **Never say "just"** when describing a step that is nontrivial for a beginner
+- **Talk as a thinking partner**, not a lecturer: say what you think and let the user correct you
+- **Explain on request.** `/teach` gives the full from-the-ground-up explanation of any phase
+- **Connect explanations to the current project**, not abstract analogies
+- **Do not use unexplained shorthand** the user has not used themselves
 
 ---
 
 ## 6. Teaching Summary Rules
 
-**Teaching is deferred until after implementation.** Do NOT include teaching summaries during pre-implementation phases (Understand, PRD, Presearch, Decide, Plan) or during the build (Implement, Security, Debug). All structured teaching happens in the **Reflect step**, after the code is built and verified.
-
-**In the orchestrated flow, the Reflect step is scoped to the tech stack used and the architecture flow** — what each technology is and why, and a walkthrough of how one real user action flows through the system end to end. It is not a full interview marathon. The standalone `/reflect` command covers the full retrospective (tradeoffs, system design, product thinking, interview prep); `/interview` covers practice.
-
-**Review, Test-QA, and Ship** present a brief plain-English summary of what the phase produced — but **not** the full "What you learned / Important words / Why this phase matters / What happens next" teaching block. Keep them concise: save the artifact, summarize, ask for approval, move on.
+**Teaching is on request.** No phase adds a teaching summary or a "What you learned / Important words" block: save the artifact, summarize briefly, ask for approval, move on. `/build` offers one short walkthrough of the stack and architecture in its final report. `/teach`, `/reflect` and `/interview` work any time.
 
 ---
 
@@ -145,13 +134,9 @@ Use **direct instruction methodology** in every interaction:
 - After PRD — before starting Presearch
 - After Presearch — before starting Decide
 - After Decide — before starting Plan (this includes explicit approval of the **decision checkpoint table**, which shows each decision's plain-English consequence, reversibility, cost/risk, and failure mode)
-- After Plan — before the **build kickoff**
-- At the **build kickoff** — one approval to start the autonomous background build (this replaces per-slice approvals; the build then runs to completion without stopping after each phase, reporting progress as phases land). The build still **pauses for approval mid-flight on the stop conditions** (see Section 1): new user-facing behavior, new dependency/service, unplanned schema change, any auth/permissions/billing/privacy/security change, conflicting or untestable acceptance criteria, or a phase needing a change to a locked decision.
-- After the **Security Report** — before proceeding to Debug
-- After the **Debug Report** — before proceeding to Reflect
-- After Review — before Test-QA
-- After Test-QA — before Ship
-- Before Ship — before taking any deployment actions
+- After Plan — this is the last one. It covers service setup, the build, every check and the release choice recorded in the plan
+
+After that, `/build` stops only for its stop conditions.
 
 (Note: per-slice implementation approval still applies when `/implement` is run **standalone**, outside the orchestrated background build.)
 
@@ -176,13 +161,9 @@ When implementing code (Phase 6), follow this protocol for every slice:
 
 The factory owns the flow: its phases, artifacts and approval gates. If the Superpowers plugin is installed, it owns the habits inside the build: its test-driven-development, systematic-debugging and verification-before-completion skills say *how* to test, fix and confirm. During a factory run, Understand takes the place of its brainstorming skill and Plan takes the place of its plan-writing skill. Without that plugin, the protocol above is the whole rule.
 
-### Worktree merge contract (orchestrated background build)
+### Merging and security during the build
 
-When a phase is built in its own worktree during the autonomous build, **before merging that worktree back to the main branch**: (1) run the phase's own tests, (2) run the impacted integration tests, (3) summarize the changed files, (4) confirm **no stop condition** occurred during the phase (if one did, pause and get approval before merging), and (5) commit with the message `phase N: <name>` (no `Co-Authored-By` line). The command files hold the step-by-step detail; this is the binding principle.
-
-### Security-sensitive phase preflight
-
-Any phase that touches **auth, authorization, payments, secrets, personal data, file upload, external API credentials, or multi-tenant data access** gets a **focused security review before its worktree is merged** — in addition to the single post-build security gate. Fix anything serious it finds before merging.
+The merge contract and the early security check for risky phases are in `/build` (Step 2). They are binding.
 
 ---
 

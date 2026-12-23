@@ -23,6 +23,11 @@ links() {
     name="$(basename "$d")"
     printf '%s\t%s\n' "setup/skills/$name" "skills/$name"
   done
+  # Automatic checks (hooks). settings.json decides which ones run.
+  for f in "$REPO"/setup/hooks/*.py; do
+    [ -f "$f" ] || continue
+    printf '%s\t%s\n' "setup/hooks/$(basename "$f")" "hooks/$(basename "$f")"
+  done
   # Factory commands
   for f in "$REPO"/.claude/commands/*.md; do
     name="$(basename "$f")"
@@ -54,4 +59,9 @@ link() {
 }
 
 links | while IFS=$'\t' read -r src dst; do link "$src" "$dst"; done
+# Remove links into this repo whose file is gone (a command or skill I deleted).
+for l in "$CLAUDE_HOME"/commands/*.md "$CLAUDE_HOME"/skills/*; do
+  [ -L "$l" ] && [ ! -e "$l" ] || continue
+  case "$(readlink "$l")" in "$REPO"/*) rm "$l"; echo "removed dead link: ${l/#$HOME/~}";; esac
+done
 echo "done"

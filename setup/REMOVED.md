@@ -5,6 +5,14 @@ A record of what was taken out and how to get it back. Everything listed under
 `claude-setup-removed-2026-12-17` (and `design-taste-frontend-v1-removed-2026-12-17`).
 Emptying the Trash deletes those copies for good.
 
+## 2026-12-22
+
+| What | Why | How to get it back |
+|---|---|---|
+| `/test-qa` command and its `TEST_REPORT.md` template | `/review` asked the same questions about tests and regressions; it now covers both in one report | This repo's git history |
+| `code-review` skill (switched off, not deleted) | Same job as `/review`, the `code-review` plugin and Superpowers | Remove its line under `skillOverrides` in `settings.json` |
+| Teaching Notes in the phase commands | Teaching is on request (`/teach`, `/reflect`, `/interview`) | This repo's git history |
+
 ## 2026-12-17
 
 ### Skills removed from the home folder

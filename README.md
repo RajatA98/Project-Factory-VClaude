@@ -4,7 +4,7 @@ A Claude Code skills pipeline that guides you from a raw idea to a shipped produ
 
 ## What Is This?
 
-Project Factory is a set of Claude Code commands and artifact templates that walk you through a structured 9-phase pipeline. It is designed for people who have **no software engineering experience** — Claude teaches you as you go using direct instruction methodology.
+Project Factory is a set of Claude Code commands and artifact templates that walk you through a structured 8-phase pipeline. It starts with a real back-and-forth to get the idea down, then carries it through requirements, research, decisions, a plan, the build and release, with your approval at each step. It works at whatever level you are at; `/teach` explains any step on request.
 
 This is not a software product. It is a **workflow repo** meant to be used directly inside Claude Code.
 
@@ -34,15 +34,16 @@ This is not a software product. It is a **workflow repo** meant to be used direc
 | 4 | `/decide` | Lock in technology and product decisions |
 | 5 | `/plan` | Break work into implementation phases |
 | 6 | `/implement` | Build it using TDD, one slice at a time |
-| 7 | `/review` | Review implementation quality |
-| 8 | `/test-qa` | Evaluate test coverage and quality |
-| 9 | `/ship` | Prepare environment, deployment, and release |
+| 7 | `/review` | Review the code and its tests |
+| 8 | `/ship` | Prepare environment, deployment, and release |
+
+`/start-project` and `/enhance-project` both hand over to `/build` once you approve the plan, and that is the last approval. It sets up services such as the database, builds, and runs the checks in one fixed order, with security last so it checks the code that ships. It stops early only if something falls outside the plan.
 
 ### Learning Commands
 
 | Command | Purpose |
 |---------|---------|
-| `/teach` | Explain the current phase to a complete beginner |
+| `/teach` | Explain the current phase in plain language, from the ground up |
 | `/reflect` | Full retrospective — decisions, system design, product thinking, and code/implementation details at interview depth, plus interview prep |
 | `/interview` | Mock interview with 3 questions based on what was built, with feedback |
 
@@ -56,7 +57,7 @@ This is not a software product. It is a **workflow repo** meant to be used direc
 
 ### Specialized Commands
 
-These are standalone add-ons that live outside the gated 9-phase pipeline. They read `factory/artifacts/` for grounding when it exists.
+These are standalone add-ons that live outside the gated 8-phase pipeline. They read `factory/artifacts/` for grounding when it exists.
 
 | Command | Purpose |
 |---------|---------|
@@ -77,9 +78,8 @@ The four eval commands form a 4-stage AI-evals progression, each building on the
 
 ```
 /start-project → (Understand, PRD + appendix, Presearch + blind Codex second opinion, Decide, Plan)
-  → build kickoff approval → autonomous background build (worktree agents, TDD, stop-condition pauses)
-  → Security report gate → Debug report gate → Reflect (stack + architecture)
-  → /review → /test-qa → /ship
+  → approve the plan → /build, automatic: set up services → build (worktree agents, TDD)
+  → debug → review (code and tests) → security → ship → one final report
 ```
 
 `/reflect` and `/interview` are available any time for the full retrospective and practice.
@@ -90,9 +90,8 @@ Same pipeline from the build onward, front-ended for existing code:
 
 ```
 /enhance-project → (Requirements, Audit, Gaps, UI Polish, Discussion, Presearch-of-the-delta, Decide, Plan)
-  → build kickoff approval → autonomous background build (worktree agents, TDD, stop-condition pauses)
-  → Security report gate → Debug report gate → Reflect (stack + architecture)
-  → /review → /test-qa → /ship
+  → approve the plan → /build, automatic: set up services → build (worktree agents, TDD)
+  → debug → review (code and tests) → security → ship → one final report
 ```
 
 ## Artifacts
@@ -108,18 +107,19 @@ All pipeline outputs are stored in `factory/artifacts/`. These files are the sou
 | `PRESEARCH_CODEX.md` | /presearch (Codex second opinion) |
 | `LOCKED_DECISIONS.md` | /decide |
 | `PROJECT_PLAN.md` | /plan |
+| `FEATURE_MAP.md` (project root) | /prd or /audit, then /plan and /build |
+| `feature-map.html` | Code map drawn from `FEATURE_MAP.md`: each feature, whether it exists or is planned, and lines to the folders it uses, then the plan as a route |
 | `PLAN_FOR_REVIEW.md` | /plan (cross-AI review export) |
 | `IMPLEMENTATION_LOG.md` | /implement |
 | `REVIEW_REPORT.md` | /review |
-| `TEST_REPORT.md` | /test-qa |
 | `ENV_SETUP.md` | /ship |
 | `DEPLOYMENT.md` | /ship |
 | `RELEASE.md` | /ship |
 | `CODEBASE_AUDIT.md` | /audit, /enhance-project |
 | `GAP_ANALYSIS.md` | /gaps, /enhance-project |
 | `UI_POLISH_REPORT.md` | /polish-ui, /enhance-project |
-| `SECURITY_REPORT.md` | security agent |
-| `DEBUG_REPORT.md` | debug agent |
+| `SECURITY_REPORT.md` | security step of /build |
+| `DEBUG_REPORT.md` | debug step of /build |
 | `REFLECTION.md` | /reflect |
 | `LEARNING_NOTES.md` | /teach, /reflect |
 
@@ -130,7 +130,7 @@ All pipeline outputs are stored in `factory/artifacts/`. These files are the sou
   CLAUDE.md              # Global rules for Claude
   commands/              # Pipeline command files (22 commands)
 factory/
-  artifacts/             # Pipeline state and outputs (21 artifacts)
+  artifacts/             # Pipeline state and outputs
 setup/                   # My own Claude Code setup (see below)
 ```
 
@@ -141,10 +141,12 @@ This repo is also where I keep my own Claude Code setup, so it is saved in one p
 | File | What it is |
 |------|-----------|
 | `setup/CLAUDE.md` | My global rules, including which skill is used for which job (the table below, as Claude reads it) |
-| `setup/skills/` | Skills I wrote: `app-speed` and four `rag-` skills |
+| `setup/skills/` | Skills I wrote: `app-speed`, `motion-direction`, `product-map` and four `rag-` skills |
 | `setup/THIRD_PARTY.md` | Skills and plugins from other people, and where each comes from |
 | `setup/settings.example.json` | A cleaned copy of my settings, for reference |
 | `setup/REMOVED.md` | What I took out, why, and how to get it back |
+| `setup/hooks/db_guard.py` | Blocks database commands that would wipe real data, and lets everything else run without a prompt |
+| `setup/tests/` | Tests for the database check and the feature map |
 | `setup/install.sh` | Links the files above into `~/.claude`, so there is one copy of each |
 | `setup/check.sh` | Checks that the setup on this computer matches this repo |
 | `setup/sync-codex.sh` | Regenerates the Codex copies of the commands |
@@ -172,9 +174,12 @@ On a new computer: clone this repo, then run `bash setup/install.sh`. To verify 
 | Piece | Its one job |
 |-------|-------------|
 | `superpowers` plugin | Working habits inside the build (the factory owns the overall flow): talk the idea through, write a plan, write the test first, find the cause of a bug before fixing it, show proof before saying "done" |
-| `code-review` (skill and plugin) | Review code and pull requests |
+| `/review` | Review a factory build |
+| `code-review` plugin | Review a pull request |
 | `claude-council` plugin | Get a second opinion from another AI model on a big decision |
 | `app-speed` | Fix a slow app by measuring first, then trying the cheapest fix first |
+| `motion-direction` | Pick the motion rules that fit a project (phone app, dashboard, content or marketing site) and write them into its `DESIGN.md` |
+| `product-map` | Keep one feature map that agents read and I see as a live page |
 | `deep-research` | Research with sources |
 | `playwright` plugin | Drive a real browser for screenshots and tests |
 
@@ -182,13 +187,13 @@ On a new computer: clone this repo, then run `bash setup/install.sh`. To verify 
 
 - One job, one skill. Two skills never share a job.
 - Never invent a number, price, date or quote.
-- Every code review answers four questions with evidence: is this the most secure approach, is it the most efficient, did anything that used to work break, and which tests are still needed.
+- Every factory review answers three questions with evidence: is this the most efficient approach, did anything that used to work break, and which tests are still needed. Security is its own check, run last.
 
 ### If you are borrowing this setup
 
 - **For the factory only,** you need nothing from `setup/`. The commands in `.claude/commands/` work on their own, and use the skills above only if you have them.
-- **`bash setup/install.sh` replaces your own global rules file** (`~/.claude/CLAUDE.md`) and any command with the same name, with links into this repo. It saves your originals in `~/.claude/backups-setup/` first. Read `setup/CLAUDE.md` before running it: it tells Claude to explain things as if to a non-technical reader, which you may not want.
+- **`bash setup/install.sh` replaces your own global rules file** (`~/.claude/CLAUDE.md`) and any command with the same name, with links into this repo. It saves your originals in `~/.claude/backups-setup/` first. Read `setup/CLAUDE.md` before running it: it sets how Claude talks to me and which skills it uses, which you may not want.
 - **`setup/check.sh` checks my computer against my choices.** It will report failures on yours until you install the same skills and plugins.
-- **Do not copy the `permissions` block** in `setup/settings.example.json` without deciding it for yourself. It lets Claude edit files and run commands without asking.
+- **Do not copy the `permissions` block** in `setup/settings.example.json` without deciding it for yourself. It lets Claude edit files and run commands without asking. Its `deny` list blocks force pushes, production deploys and reading `.env` files, but it matches command text, so treat it as a safety net and not a wall.
 
 It is one person's choices, not part of the factory.

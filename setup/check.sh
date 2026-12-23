@@ -106,19 +106,64 @@ check_factory_habits() {
   need decide.md "DESIGN.md";            need decide.md "Tool plugins"
   need plan.md "**Skill:**";             need plan.md "Screenshot checked"
   need implement.md 'read `DESIGN.md` first'; need implement.md "HANDOFF.md"
-  need review.md "Most secure approach"; need review.md "Most efficient approach"
+  need review.md "Most efficient approach"; need review.md "Run and assess the tests"
   need review.md "Regressions";          need review.md "Tests still needed"
   need polish-ui.md "impeccable";        need polish-ui.md "web-design-guidelines"
-  need start-project.md '`Skill:` line'; need enhance-project.md '`Skill:` line'
+  need start-project.md '`Skill:` line'; need enhance-project.md '`Skill:` line'; need build.md '`Skill:` line'
+  need start-project.md 'load `/build`'; need enhance-project.md 'load `/build`'; need ship.md "Checked commit"; need build.md "Create the build branch"; need build.md "Set up the services"; need plan.md "Setup list"
+  local f; for f in prd audit enhance-project plan build; do need $f.md "FEATURE_MAP.md"; need $f.md "product-map"; done
   need implement.md "systematic-debugging"; need start-project.md "Flow and habits"
   need enhance-project.md "Flow and habits"; need understand.md "Superpowers"; need plan.md "Superpowers"
+  # Motion rules are set in Decide and never during a build.
+  need decide.md "motion-direction"; need start-project.md "motion-direction"; need enhance-project.md "motion-direction"
+  grep -q "motion-direction" "$c/implement.md" && missing="$missing [implement.md must not load motion-direction]"
   # Strangers use these commands without my skills, so every mention of one
   # of my skills must be conditional ("if the ... skill is installed").
   local unconditional
-  unconditional=$(grep -n -E "[Ss]uperpowers|impeccable|frontend-design|design-taste-frontend|app-speed|deep-research\` skill" "$c"/*.md | grep -v -E "[Ii]f .*installed" | cut -c1-120)
+  unconditional=$(grep -n -E "[Ss]uperpowers|impeccable|motion-direction|product-map|frontend-design|design-taste-frontend|app-speed|deep-research\` skill" "$c"/*.md | grep -v -E "[Ii]f .*installed" | cut -c1-120)
   [ -n "$unconditional" ] && missing="$missing [unconditional skill mention: $unconditional]"
   if [ -z "$missing" ]; then pass factory_habits
   else fail factory_habits "$missing"; fi
+}
+
+# The build steps live in build.md only, and security is the last check on the code.
+check_build_order() {
+  local c="$REPO/.claude/commands" order bad=""
+  order=$(grep -oE '^### Step [0-9]+: (Debug|Review|Security|Ship|Report)' "$c/build.md" | sed 's/.*: //' | tr '\n' ' ')
+  [ "$order" = "Debug Review Security Ship Report " ] || bad="$bad [order is: $order]"
+  grep -lE '^#+ .*(Stop conditions|stop conditions|Security check|Debug check|merge contract)' "$c/start-project.md" "$c/enhance-project.md" >/dev/null && bad="$bad [build steps copied back into an orchestrator]"
+  [ -e "$c/test-qa.md" ] && bad="$bad [test-qa.md is back; /review covers it]"
+  if [ -z "$bad" ]; then pass build_order; else fail build_order "$bad"; fi
+}
+
+# The commands that are hard to undo must stay blocked in the live settings.
+check_deny_rules() {
+  local missing
+  missing=$(python3 -I -c "
+import json
+w=json.load(open('$REPO/setup/settings.example.json'))['permissions']['deny']
+h=json.load(open('$SETTINGS')).get('permissions',{}).get('deny',[])
+print(' '.join('['+r+']' for r in w if r not in h))")
+  if [ -z "$missing" ]; then pass deny_rules; else fail deny_rules "missing from $SETTINGS: $missing"; fi
+}
+
+check_db_guard() {
+  local on
+  on=$(settings_py "print(any('db_guard.py' in x.get('command','') and 'upabase' in g.get('matcher','') for g in d.get('hooks',{}).get('PreToolUse',[]) for x in g.get('hooks',[])))")
+  if [ "$on" != "True" ]; then fail db_guard "not switched on in $SETTINGS"
+  elif ! python3 "$REPO/setup/tests/test_db_guard.py" >/dev/null; then fail db_guard "run: python3 setup/tests/test_db_guard.py"
+  else pass db_guard; fi
+}
+
+check_product_map() {
+  if python3 "$REPO/setup/tests/test_product_map.py" >/dev/null 2>&1; then pass product_map
+  else fail product_map "run: python3 setup/tests/test_product_map.py"; fi
+}
+
+check_one_code_reviewer() {
+  local v; v=$(settings_py "print(d.get('skillOverrides',{}).get('code-review'))")
+  if [ ! -e "$CLAUDE_HOME/skills/code-review" ] || [ "$v" = "off" ]; then pass one_code_reviewer
+  else fail one_code_reviewer "the third-party code-review skill is on and competes with /review and the plugin"; fi
 }
 
 check_codex_fresh() {
@@ -137,6 +182,7 @@ check_codex_fresh() {
     done
   done
   [ -e "$HOME/.codex/prompts/teach-implement.md" ] || [ -e "$HOME/.codex/skills/teach-implement" ] && bad="$bad teach-implement-still-present"
+  for t in "$HOME/.codex/prompts/test-qa.md" "$HOME/.codex/skills/test-qa" "$HOME/.agents/skills/source-command-test-qa"; do [ -e "$t" ] && bad="$bad retired:${t#$HOME/}"; done
   if [ -z "$bad" ]; then pass codex_fresh
   else fail codex_fresh "fix with: bash setup/sync-codex.sh  --$(echo "$bad" | cut -c1-300)"; fi
 }
@@ -153,7 +199,7 @@ check_no_private() {
   else fail no_private "$(echo $hits | cut -c1-300)$ign"; fi
 }
 
-ALL_CHECKS="settings_parses no_old_projects design_two_only global_plugins links_ok global_rules factory_habits codex_fresh no_private added_skills design_hooks_global"
+ALL_CHECKS="settings_parses no_old_projects design_two_only global_plugins links_ok global_rules factory_habits build_order deny_rules db_guard product_map one_code_reviewer codex_fresh no_private added_skills design_hooks_global"
 
 for name in ${@:-$ALL_CHECKS}; do
   if declare -F "check_$name" >/dev/null; then "check_$name"

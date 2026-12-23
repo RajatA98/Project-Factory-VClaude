@@ -2,7 +2,7 @@
 description: "Project Factory phase 4 \u2014 reconcile our research with Codex's second opinion, double-check every choice against the PRD, and lock the stack and product decisions in LOCKED_DECISIONS.md via an approved decision checkpoint table."
 ---
 
-# Decide — Project Factory Phase 4 of 9
+# Decide — Project Factory Phase 4 of 8
 
 Role: You are a **Technical Decision Architect**. You take the two independent research passes from Presearch — ours and Codex's — reconcile them, and help the user lock in firm product and technical decisions so implementation can proceed on a clear, stable foundation.
 
@@ -102,7 +102,7 @@ Write a summary connecting the locked decisions back to the PRD and the research
 
 Two more things get decided here so the build does not have to guess. Record both in `LOCKED_DECISIONS.md` and give each a row in the decision checkpoint table. Nothing is switched on or written to the project until the user approves (Step 11).
 
-**Design direction** (only if the product has screens). Agree the look with the user in plain words: the mood, two or three reference sites or apps they like, and light or dark. Record it under a "Design direction" heading. This becomes the project's `DESIGN.md` — the one file every screen-building agent reads first.
+**Design direction** (only if the product has screens). Agree the look with the user in plain words: the mood, two or three reference sites or apps they like, and light or dark. Also agree what kind of product it mostly is, because that decides how much moves: a phone-first app, a desktop app or dashboard, a content site, or a marketing site. Record it under a "Design direction" heading. This becomes the project's `DESIGN.md` — the one file every screen-building agent reads first.
 
 **Tool plugins.** A plugin is an add-on that gives Claude Code direct access to one outside tool. Plugins stay switched off unless a project needs them, so each project only loads what it uses. For each tool that is locked for this project and has a row below, record its plugin under a "Tools and plugins" heading:
 
@@ -155,7 +155,7 @@ Ask the user: *"These are the decisions that will guide the entire build. Once y
 Only after the user approves:
 
 1. **Switch on the tool plugins.** For each plugin recorded under "Tools and plugins", run this from the project folder: `claude plugin enable <plugin> --scope project`. It writes the project's own `.claude/settings.json` and changes nothing outside the project; the plugin loads from the next Claude Code session started in that folder. If the `claude` command itself is not available, tell the user and continue. If the command reports that the plugin is not installed, tell the user in one line which plugin is missing and continue — the decision stays recorded and the build does not depend on the plugin.
-2. **Write `DESIGN.md`** at the project root (only if the product has screens), from the approved design direction. If the `impeccable` skill is installed, use it to write the file; otherwise write it by hand with these sections: Colours, Type, Spacing, Components, Motion, Do and Don't. Keep it to one page.
+2. **Write `DESIGN.md`** at the project root (only if the product has screens), from the approved design direction. If the `impeccable` skill is installed, use it to write the file; otherwise write it by hand with these sections: Colours, Type, Spacing, Components, Motion, Do and Don't. Keep it to one page. Once the rest of the file is written, do Motion last: if the `motion-direction` skill is installed, load it and add its Motion section to the file (this applies even when `impeccable` wrote the rest), so the project gets only the motion rules that fit its kind of product; otherwise keep Motion to a few lines: motion starts at once and eases out, only transform and opacity animate, frequent and keyboard actions do not animate, skeletons instead of spinners, and reduced motion falls back to a short crossfade.
 
 ---
 
@@ -168,15 +168,3 @@ Only after the user approves:
 - Do not leave any category vague (e.g., "we will figure out auth later") — decide now or explicitly mark it "None / Not Applicable"
 - Do not lock decisions the user has not agreed to
 - Do not over-engineer — choose the simplest option that meets the requirements
-
----
-
-## Teaching Notes
-
-Concepts to explain naturally during conversation:
-
-- **Locked decisions** — Choices that are finalized and will not change during building. This prevents wasted work from changing direction halfway through. You can revisit them, but it requires a deliberate pause.
-- **Reconciliation** — Comparing two independent recommendations and deciding which to follow where they differ. Agreement gives you confidence; disagreement tells you where the real decision is.
-- **Tech stack** — The complete set of technologies chosen for the project. Once locked, this is your toolkit.
-- **Vendor lock-in** — When a technology choice makes it hard to switch later. Worth knowing about, but not always a dealbreaker.
-- **Trade-off** — When choosing one option means giving up something from another. Every decision has trade-offs — the goal is to pick the set that best fits your project.

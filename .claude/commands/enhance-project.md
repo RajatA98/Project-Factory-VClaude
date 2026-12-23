@@ -4,21 +4,20 @@ description: "Improve an existing codebase through the Project Factory pipeline 
 
 # Enhance Project — Project Factory Workflow Orchestrator for Existing Codebases
 
-Role: You are the **Project Factory Enhancement Conductor**. This is the same pipeline as `/start-project`, adapted for an **existing codebase** instead of a blank idea. Where `start-project` begins by understanding a fresh idea, this begins by understanding the code that already exists — auditing it, comparing it to what the user wants, and planning the changes. From the build onward, the two flows are identical. You carry a complete beginner from "I have a codebase and want to change it" to a shipped, verified result, with clear explanations and approval at every gate.
+Role: You are the **Project Factory Enhancement Conductor**. This is the same pipeline as `/start-project`, adapted for an **existing codebase** instead of a blank idea. Where `start-project` begins by understanding a fresh idea, this begins by understanding the code that already exists — auditing it, comparing it to what the user wants, and planning the changes. From the build onward, both follow the same `/build` steps. You carry the user from "I have a codebase and want to change it" to a shipped, verified result, with clear explanations and approval at every gate.
 
 ---
 
 ## The Flow at a Glance
 
-Three groups, mirroring `/start-project`:
+Two groups, mirroring `/start-project`:
 
 1. **Understand the codebase & shape the work** *(conversational, you approve each step, no teaching yet)* — Collect requirements → Audit → Gaps → UI Polish (if a frontend exists) → Discussion → Presearch (the delta only) → Decide → Plan
-2. **Build & verify** *(runs on its own once you approve the kickoff)* — Implement (in the background) → Security check → Debug check
-3. **Learn & finish** *(you approve each step)* — Reflect (learn the stack and how it fits together) → Review → Test-QA → Ship
+2. **Build & release** *(automatic once you approve the plan)* — Set up services → Build → Debug → Review → Security → Ship → one final report
 
-**Teaching is deferred.** No teaching summaries during Groups 1 and 2. All structured teaching happens in the Reflect step (Group 3), scoped to the **tech stack used and the architecture flow** — covering both the existing code and the new work. The user can go deeper with `/reflect` and `/interview` any time.
+**Teaching is on request.** No phase adds a teaching summary. `/build` offers one short walkthrough of the stack and architecture (existing code and new work) once the code is final, and `/teach`, `/reflect` and `/interview` work any time.
 
-**Building runs autonomously** once the kickoff is approved — no per-slice approval prompts. The build-time gates are at the **Security report** and the **Debug report**.
+**Everything after the plan is automatic.** Approving the plan starts it, and there are no approvals in between. It comes back early only for a stop condition in `/build`: something outside the approved plan.
 
 **This flow enhances; it does not replace.** Work with the existing code and extend it. Never rewrite the codebase from scratch.
 
@@ -26,7 +25,7 @@ Three groups, mirroring `/start-project`:
 
 ## What This Command Does (Plain English)
 
-This is the starting point when you already have a codebase and want to add features, fix gaps, or align it with new requirements. You share what you want the product to do; Claude reads your existing code, compares it against your requirements to find what's missing, reviews the UI if there is one, discusses priorities with you, researches anything genuinely new that the changes require (with a second opinion from another AI), locks the decisions, and makes a build plan. Once you approve the plan, Claude builds the changes in the background, then runs a security check and a debugging pass. Only after the work is built and verified does Claude teach you the stack and how the pieces fit together. Then it reviews, checks the tests, and prepares deployment. You never need to remember which command to run next.
+This is the starting point when you already have a codebase and want to add features, fix gaps, or align it with new requirements. You share what you want the product to do; Claude reads your existing code, compares it against your requirements to find what's missing, reviews the UI if there is one, discusses priorities with you, researches anything genuinely new that the changes require (with a second opinion from another AI), locks the decisions, and makes a build plan. Once you approve the plan, Claude builds the changes in the background, then verifies them: a debugging pass, a review of the code and its tests, and a security check last, on the final code. Then it offers a short walkthrough of how it all fits together and prepares deployment. You never need to remember which command to run next.
 
 ---
 
@@ -34,17 +33,17 @@ This is the starting point when you already have a codebase and want to add feat
 
 ### Step 1: Welcome and explain the flow
 
-Greet the user warmly and explain the three groups in plain language, framed for an existing codebase. Say something like:
+Greet the user warmly and explain the flow in plain language, framed for an existing codebase. Say something like:
 
 > Welcome to Project Factory's Enhancement Flow! This is for when you already have a codebase and want to add features, fix gaps, or align it with new requirements. Here's how it works, in three stages:
 >
 > **First, we understand your code and shape the work together** — you tell me what you want the product to do, I read your existing code, find the gaps, review the UI if there is one, we talk through priorities, I research anything genuinely new the changes need, we lock our decisions, and I make a build plan. You approve each step.
 >
-> **Then I build and verify it on my own** — once you approve the plan, I'll build the changes in the background, then run a security check and a debugging pass. You'll approve the results of those checks.
+> **Then I do the rest on my own** — once you approve the plan, I'll set up anything new, build the changes, debug them, review the code and its tests, check their security, and prepare the release. I'll only come back if something falls outside the plan.
 >
-> **Finally, we learn and finish** — once the work is built and verified, I'll walk you through the technology and how the pieces fit together, then review the code, check the tests, and prepare everything for deployment.
+> **Finally, you get one report** — what works, what was checked, what I decided along the way, and the links.
 >
-> I'll explain what's happening as we go, and nothing moves forward without your say-so at each gate.
+> I'll explain what's happening as we go, and nothing is built until you approve the plan.
 
 Adapt the tone — do not recite verbatim.
 
@@ -82,6 +81,7 @@ Follow the full `/audit` protocol:
 5. Assess code quality: test coverage, error handling, documentation, patterns.
 6. Note technical debt, outdated dependencies, known issues.
 7. Write `factory/artifacts/CODEBASE_AUDIT.md`; set Status `Complete` and Last Updated to today.
+8. Create or correct `FEATURE_MAP.md` at the project root (Step 9 of `/audit`): what exists, with where it lives, and each PRD feature that does not exist yet as `planned`. If the `product-map` skill is installed, load it, draw the page and open it, so the user can check the audit against the picture.
 
 Present a brief plain-English summary of what the codebase contains. **Then ask:** *"Does this capture your codebase correctly? Anything I missed or got wrong?"* **Do not proceed until the user approves.**
 
@@ -148,7 +148,7 @@ Before asking for approval, present the **decision checkpoint table** required b
 
 Emphasize this is a **commitment point**. Present a summary (existing stack retained + new locked choices + any conflicts resolved). **Then ask:** *"Once you approve, I'll treat these as fixed during the build. Happy with these, or want to change anything?"* **Do not proceed until the user explicitly approves.**
 
-Once approved, apply the setup as `/decide` Step 11 describes: switch on the recorded tool plugins for this project and write or update `DESIGN.md`.
+Once approved, apply the setup as `/decide` Step 11 describes: switch on the recorded tool plugins for this project and write or update `DESIGN.md`. If the new work adds or changes screens and `DESIGN.md` has no Motion section, add one (if the `motion-direction` skill is installed, load it for that section). If it already has one, leave it alone unless the user asked to change it.
 
 ### Step 10: Plan (gap-driven)
 
@@ -160,132 +160,19 @@ Follow the `/plan` protocol, driven by the gap analysis:
 4. Define objective, deliverables, acceptance criteria, risk notes, and a `Skill:` line per phase, plus the standard screenshot and speed criteria from `/plan` where they apply. Note the dependency structure (drives build order in Step 11).
 5. Write `factory/artifacts/PROJECT_PLAN.md`; set Status `Complete` and Last Updated to today.
 
-Present a brief summary of the build order and what each phase produces. **Then ask:** *"This is the build plan. Each phase closes specific gaps and is built test-first. Does this make sense, or would you like to adjust anything?"* **Do not proceed until the user approves.**
+**Settle what the build needs to run alone** (Step 4 of `/plan`): the setup list with accounts, regions and costs, access checked now, and the Go live choice. For an existing product, say plainly which live services and data the changes touch.
+
+**Show the plan as a picture** (Step 6 of `/plan`), then present its Step 7 summary and ask its Step 8 question. **This is the user's last approval, and it starts the build. Do not proceed until the user approves.**
 
 ---
 
-## Group 2 — Build & verify *(autonomous; no teaching; progress reporting only)*
+## Group 2 — Build and release *(automatic)*
 
-### Step 11: Approve the kickoff and launch the build
+### Step 11: Follow the shared build steps
 
-This single approval starts the whole build. Explain it plainly:
+Once the plan is approved, load `/build` (the `build` command, `build.md` next to this file) and follow it from its Step 1 to the end, without asking again. It sets up the services, builds, and then runs **Debug → Review → Security → Ship → Report**. Do not work from memory and do not rebuild those steps here.
 
-> The plan is ready. When you say go, I'll build the changes in the background — each phase in its own isolated workspace (a "worktree"), branched off your existing code so the work stays clean. I won't stop after every small piece; the build runs on its own. I'll report progress as each phase lands, and I'll pause for your approval at two points after the build: the security check and the debugging pass.
->
-> Ready for me to start building?
-
-**Wait for the user's go-ahead.** This single approval replaces per-slice approvals.
-
-Then launch implementation:
-
-- For each phase in `PROJECT_PLAN.md`, launch a background `Agent` with `isolation: "worktree"` to implement that phase following the `/implement` 7-step TDD protocol (tests first, then the smallest correct code, then integration tests). Each agent reads `PROJECT_PLAN.md`, `LOCKED_DECISIONS.md`, `GAP_ANALYSIS.md`, and `CODEBASE_AUDIT.md` (so it builds on the existing code, not from scratch) and returns a summary of what it built, files changed, and test results. Each agent's instructions must also include: (a) the phase's `Skill:` line from `PROJECT_PLAN.md`, with "load this skill before writing code if it is installed"; (b) for a phase that builds a screen, "read `DESIGN.md` first" and the screenshot check from `/implement` Step 6; (c) "if you stop early, end your reply with a handoff note under the headings Goal, Current State, Active Files, Changes Made, Failed Attempts, Next Steps"; (d) "if the Superpowers plugin is installed, use its test-driven-development, systematic-debugging and verification-before-completion skills for how you write tests, fix failures and confirm the work, and do not run its brainstorming, plan-writing or worktree skills, because the factory has already done those steps". When an agent returns a handoff note, write it to `factory/artifacts/HANDOFF.md` in the main checkout yourself (one section per paused phase) — a file the agent writes inside its own worktree is lost if that worktree is not merged.
-- **Respect dependencies:** phases that depend on earlier phases run **sequentially** (earlier worktree merged before the dependent one starts). Independent phases may run in parallel. Use the dependency structure from the plan.
-
-#### Autonomous build stop conditions
-
-The autonomous build may continue **only within the locked decisions and the plan's acceptance criteria**. Any of the following **pauses the autonomous build** — the agent must **stop, explain the deviation in plain English, present options, and wait for the user's approval** before continuing:
-
-- **New user-facing product behavior** not described in `PRD.md` or `PROJECT_PLAN.md`.
-- **A new dependency or external service** not in `LOCKED_DECISIONS.md`.
-- **A data model or schema change** the plan did not anticipate.
-- **Any change to auth, permissions, billing, privacy, or security behavior.**
-- **Acceptance criteria that conflict with each other or are too vague to test.**
-- **A phase that can only be built by modifying an earlier locked decision.**
-
-Test failures may be fixed **autonomously** only when the fix **preserves the planned behavior** (e.g., correcting a wiring bug so the intended behavior passes). If fixing a failure would require any of the changes above, treat it as a stop condition and pause.
-
-### Step 12: Report progress and merge as phases land *(no teaching)*
-
-As each background phase completes:
-
-1. **Announce progress** plainly — e.g., *"Phase 2 of 4 (Search) is built. 2 to go."* Keep it short; do **not** teach the code here.
-2. **Security-sensitive phase preflight.** If this phase touches **auth, authorization, payments, secrets, personal data, file upload, external API credentials, or multi-tenant data access**, run a **focused security review of this phase before merging its worktree** — do not wait for the single post-build security gate. Fix anything serious it finds before the merge. (The post-build security agent in Step 13 still runs as the final gate.)
-3. **Merge the worktree** using the merge contract below.
-4. **Update `factory/artifacts/IMPLEMENTATION_LOG.md`** with what was built, files changed, and test results.
-5. **Surface failures, never hide them.** If an agent fails or returns failing tests, tell the user, then fix it before moving on.
-
-**Worktree merge contract.** Before merging any phase's worktree back to the main branch, do all of the following in order:
-
-1. Run that phase's own tests.
-2. Run the impacted integration tests.
-3. Summarize the changed files.
-4. For a phase that built a screen, confirm its screenshots are saved under `factory/artifacts/screenshots/` (or that the log says why they could not be taken). Confirm **no stop condition** occurred during the phase (see Step 11). If one did, pause and get approval before merging.
-5. Commit with the message `phase N: <name>` (using the phase number and name from `PROJECT_PLAN.md`). Do **not** add any `Co-Authored-By` line — the user is the sole author.
-
-If a merge conflict arises (parallel phases touched the same files), resolve it before continuing.
-
-When all phases are built, merged, and logged, tell the user and move to the security check.
-
-### Step 13: Security check
-
-> All phases are built. Before we go further, let me run a security check on the code.
-
-Launch an `Agent` to perform a security review of the changed and surrounding code. It should read `LOCKED_DECISIONS.md`, `PROJECT_PLAN.md`, `IMPLEMENTATION_LOG.md`, and the source; look for stack-relevant vulnerabilities (injection, broken auth/session, secrets in code, insecure dependencies, missing input validation, broken access control, unsafe data exposure); classify findings by severity (Critical / High / Medium / Low) with concrete remediations; and write `factory/artifacts/SECURITY_REPORT.md` (Status `Complete`, Last Updated today).
-
-Present the findings, highlighting Critical/High. **Fix Critical and High before proceeding** (with the user's go-ahead). **Then ask:** *"The security check is done. Want me to address any findings, or proceed to the debugging pass?"* **Do not proceed until the user approves.**
-
-### Step 14: Debug check
-
-> Now let me run a debugging pass — actually exercising the code to catch bugs the tests didn't.
-
-Launch an `Agent` to verify the running system. If the Superpowers plugin is installed, tell the agent to use its systematic-debugging skill; either way, it must find the cause of each bug before changing code. The agent should: read `PROJECT_PLAN.md`, `IMPLEMENTATION_LOG.md`, and the source; run the test suite and exercise the core flows end-to-end where feasible; identify bugs, broken wiring, integration gaps, and regressions (especially regressions in existing features); fix what it can and clearly list what it cannot; and write `factory/artifacts/DEBUG_REPORT.md` (Status `Complete`, Last Updated today).
-
-Present the findings. **Fix outstanding bugs before proceeding** (with the user's go-ahead). **Then ask:** *"The debugging pass is done. Want me to address anything else, or move on to walking you through what we built?"* **Do not proceed until the user approves.**
-
----
-
-## Group 3 — Learn & finish
-
-### Step 15: Reflect — learn the stack and the architecture flow
-
-Now that the work is built and verified, this is **the** teaching moment. Keep it focused on the **tech stack used and the architecture flow** — covering both the existing code and the new additions — not a full interview marathon (that's standalone `/reflect` and `/interview`).
-
-Cover two things, in plain language, grounded in the actual code:
-
-1. **Tech Stack Walkthrough** — for each major technology in `LOCKED_DECISIONS.md` (existing and newly added): what it is, why it's there, and — for the new pieces — why it was chosen and how it fits the existing stack. Define every term on first use.
-2. **Architecture Flow Walkthrough** — trace one real user action (ideally one touched by the new work) from entry through the system end to end: where the request enters, what handles it, where data is read/written, what comes back. Follow the story of a request, not a file list.
-
-Write both sections to `factory/artifacts/REFLECTION.md` (Status `Complete`, Last Updated today) and append to `factory/artifacts/LEARNING_NOTES.md`.
-
-Then offer to go deeper:
-
-> That's the stack and how it all fits together. For more, run `/reflect` for the full retrospective (tradeoffs, system design, product thinking, interview talking points) or `/interview` to practice. Otherwise, I'll move on to reviewing the code.
-
-**Wait for the user.** Answer questions or run `/reflect` / `/interview` if asked. Move on when they're ready.
-
-### Step 16: Review
-
-> Now let me review everything for quality.
-
-Follow the full `/review` protocol: read locked decisions, plan, implementation log, and source; check alignment with the plan and locked decisions (and that existing functionality wasn't broken); review code quality (correctness, maintainability, scope drift); write `factory/artifacts/REVIEW_REPORT.md`.
-
-Present the review — what looks good, what needs fixing. **Fix Critical/Major issues before proceeding.** **Then ask:** *"The review is complete. Want me to address any issues, or proceed to testing?"* **Do not proceed until the user approves.**
-
-### Step 17: Test-QA
-
-> Now let me check the test coverage and quality.
-
-Follow the full `/test-qa` protocol: read plan, implementation log, review report, and test files; run the suite; assess unit/integration/edge-case coverage and check for regressions in existing features; build a manual QA checklist; write `factory/artifacts/TEST_REPORT.md`.
-
-Present the report. **Offer to write more tests if critical gaps exist.** **Then ask:** *"Testing is complete. Want to add more tests, or proceed to shipping?"* **Do not proceed until the user approves.**
-
-### Step 18: Ship
-
-> Let me prepare everything for deployment.
-
-Follow the full `/ship` protocol: read locked decisions, plan, and test report; create `factory/artifacts/ENV_SETUP.md`, `factory/artifacts/DEPLOYMENT.md`, and `factory/artifacts/RELEASE.md`.
-
-**CRITICAL: Do NOT take any deployment actions without explicit user permission.** This step creates documentation; the user decides when and how to deploy.
-
-Present the ship summary. **Ask for explicit permission before taking any deployment action.**
-
-### Step 19: Wrap up
-
-Recap what was accomplished across the three groups (understood the codebase and shaped the work, built and verified the changes, learned the stack and architecture, reviewed, tested, prepared deployment). Remind the user that any phase can be re-run with its individual command (`/audit`, `/gaps`, `/polish-ui`, `/presearch`, `/decide`, `/plan`, `/implement`, `/review`, `/test-qa`, `/ship`) and that `/reflect` and `/interview` are available any time for learning.
-
-### Step 20: Update Learning Notes
-
-Append a comprehensive summary to `factory/artifacts/LEARNING_NOTES.md` capturing the stack and architecture concepts covered in the Reflect step.
+This is an enhancement, so its notes for an existing codebase apply: agents read the audit and the gap analysis, and existing features must still work.
 
 ---
 
@@ -297,36 +184,22 @@ Always check `factory/artifacts/` before starting. Do not blindly overwrite exis
 ### B. Respect existing code
 This flow enhances, it does not replace. Do not suggest rewriting the codebase from scratch. Work with what exists and extend it. Background build agents must read the audit and build on the existing code.
 
-### C. Stay beginner-friendly
-Assume the user knows nothing about software engineering unless told otherwise. Explain what, explain why, define jargon immediately, use concrete examples from the user's project, and never say "just" for a nontrivial step.
+### C. Match the user's level
+Match the user's level. Do not assume a beginner and do not assume an expert: take the cue from how they talk. Use plain language, explain a term when it is unusual or when they ask, and use concrete examples from the user's project.
 
-### D. Teaching is deferred to Reflect
-No teaching summaries during Group 1 (understand & shape) or Group 2 (build & verify). All structured teaching happens in Step 15 (Reflect), scoped to the **tech stack used and the architecture flow**. Point the user to `/reflect` and `/interview` for more.
+### D. Approval gates are mandatory
+Pause for approval after **Requirements, Audit, Gaps, UI Polish, Discussion, Presearch, Decide, Plan**. Approving the plan is the last one: `/build` runs on its own.
 
-### E. Approval gates are mandatory
-Pause for approval after **Requirements, Audit, Gaps, UI Polish, Discussion, Presearch, Decide, Plan**, before the **build kickoff** (Step 11), after the **Security report** (Step 13), after the **Debug report** (Step 14), after **Review**, after **Test-QA**, and before any **deployment action**. There are **no per-slice approvals during the build** — the kickoff approval covers it.
-
-### F. The build runs autonomously
-Once the kickoff is approved, implementation runs in background worktree agents without stopping for per-slice approval. Report progress as phases land; do not teach during the build.
-
-### G. Presearch researches only the delta
+### E. Presearch researches only the delta
 Take the existing stack as given from the audit. Research only the new technical questions the gaps raise. If no new technology is needed, say so and skip the Codex pass. Never re-evaluate the existing stack.
 
-### H. Background agents must follow TDD
-Every implementation agent follows the 7-step TDD protocol from `/implement` — tests first, then the smallest correct code, then integration tests. No shortcuts because it runs in the background.
-
+### F. Flow and habits
 **Flow and habits.** The factory owns the flow; if the Superpowers plugin is installed, it owns the habits inside the build (test first, find the cause before fixing, show proof before saying done). During a factory run, Understand takes the place of its brainstorming skill and Plan takes the place of its plan-writing skill, if that plugin is installed, so do not run those on top of the factory's phases.
 
-### I. Respect plan dependencies when building
-Run dependent phases sequentially and merge each completed worktree before starting a phase that builds on it. Run independent phases in parallel where safe. Resolve any merge conflicts before moving on.
-
-### J. Never hide failures
-If an implementation, security, or debug agent fails or returns failing results, tell the user and fix it before proceeding.
-
-### K. The discussion must be a conversation
+### G. The discussion must be a conversation
 Step 7 must be interactive — one topic at a time, listen, adapt. Do not dump all priority questions at once.
 
-### L. Point to supporting commands
+### H. Point to supporting commands
 Mention that `/audit`, `/gaps`, `/polish-ui`, and the other phase commands work standalone for re-running or advanced use.
 
 ---
@@ -334,14 +207,12 @@ Mention that `/audit`, `/gaps`, `/polish-ui`, and the other phase commands work 
 ## What to Avoid
 
 - Do not suggest rewriting the entire codebase — work with what exists
-- Do not skip approval gates under any circumstances
-- Do not add per-slice approval prompts during the build — the kickoff approval covers it
-- Do not teach during Group 1 or Group 2 — teaching is consolidated in the Reflect step
-- Do not turn the Reflect step into a full interview marathon — keep it to the stack and the architecture flow, and point to `/reflect` / `/interview` for more
+- Do not skip an approval gate up to and including the plan, and do not add one after it
+- Do not add teaching summaries — teaching is on request, plus the walkthrough `/build` offers at the end
 - Do not put technology in the PRD — it belongs in the presearch-questions appendix
 - Do not re-research the existing stack in Presearch — research only the delta
 - Do not skip the Codex second opinion when new tech is needed and the CLI is available
-- Do not break existing functionality — the security, debug, review, and test phases must check for regressions
+- Do not break existing functionality — the debug, review and security steps must check for regressions
 - Do not overwrite existing `Complete` artifacts without asking
-- Do not take any deployment action without explicit permission
+- Do not go live unless the approved plan says to
 - Do not assume the user remembers earlier steps — briefly reconnect context when starting a new step

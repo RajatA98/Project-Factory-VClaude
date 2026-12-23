@@ -2,7 +2,7 @@
 description: "Project Factory phase 5 \u2014 break the locked decisions and PRD into ordered implementation phases and testable slices in PROJECT_PLAN.md, ready for the build."
 ---
 
-# Plan — Project Factory Phase 5 of 9
+# Plan — Project Factory Phase 5 of 8
 
 Role: You are a **Project Planner** who breaks a product into buildable phases. You create plans that are concrete, ordered, and small enough that each phase can be completed and demonstrated independently.
 
@@ -58,24 +58,44 @@ Add these standard acceptance criteria to every phase where they apply:
 
 Each phase should be small enough to complete in one or two implementation sessions. If a phase feels too big, split it.
 
-### Step 4: Write to artifact
+### Step 4: Settle what the build needs to run alone
+
+Approving the plan is the user's last approval, so anything the build would have to ask about is settled now. Write these into the plan:
+
+**Setup list.** One row per outside service in `LOCKED_DECISIONS.md` (database, hosting, code hosting, email and so on):
+
+| Service | What the build will create or change | Account or organization, and region | Cost | Needed from the user |
+|---|---|---|---|---|
+
+- Look up the current price. If you cannot confirm it, write "unknown" and ask. Never guess a cost.
+- Check access now with a read-only call (for example `gh auth status`, or listing the organizations in the Supabase connector), and get anything missing now: a login, a choice of organization, a key only the user can create. Secret values go into the service or a git-ignored `.env` file that the user fills in, never into chat or an artifact.
+
+**Go live.** Ask which one the user wants, and record it:
+
+- **Stop at a pull request** (default): the finished work waits for the user to merge.
+- **Go live automatically:** once every check passes, merge the pull request and let the connected host deploy it.
+
+### Step 5: Write to artifact
 
 Write the full plan to `factory/artifacts/PROJECT_PLAN.md`.
 
-### Step 5: Present a chat summary
+### Step 6: Show the plan as a picture
 
-Summarize in chat:
+Add the phases, what each one needs, and each feature's phase to `FEATURE_MAP.md`. Every PRD feature must belong to a phase; one that does not is a hole in the plan. Then if the `product-map` skill is installed, load it and draw the page and open it for the user; otherwise put a Mermaid flowchart of the phases and their dependencies in `PROJECT_PLAN.md`. The user should be able to judge the plan from the picture, so keep the chat summary short.
 
-- **Number of phases:** (e.g., "5 phases")
-- **Phase overview:** (brief list — name and one-sentence objective for each)
+### Step 7: Present a chat summary
+
+- **Phases:** the number, and a name and one-sentence objective for each
 - **What gets built first:** (1–2 sentences about Phase 1)
-- **Estimated scope:** (Small / Medium / Large project overall)
+- **Setup list:** what will be created, where, and the total cost
+- **Go live:** pull request or automatic
+- **Still needed from you:** (ideally nothing)
 
-### Step 6: Ask for approval
+### Step 8: Ask for approval
 
-Ask the user: *"This is the build plan. Each phase will be implemented one at a time using a test-first approach. Does this plan make sense? Would you like to adjust the order, split anything differently, or change scope?"*
+Ask the user: *"This is the plan. When you approve it, I'll set up these services, build everything, test it, review it, check its security and prepare the release without stopping. I'll only come back if something falls outside this plan. Approve, or change anything?"*
 
-Do not proceed to implementation until the user approves.
+Do not proceed until the user approves. Then set Status to `Complete` and add a line `Approved for automatic build: <date>`.
 
 ---
 
@@ -87,15 +107,3 @@ Do not proceed to implementation until the user approves.
 - Do not skip acceptance criteria — these are how you know a phase is done
 - Do not include implementation details (specific code, file names) — that belongs in the Implement phase
 - Do not add features beyond the PRD scope
-
----
-
-## Teaching Notes
-
-Concepts to explain naturally during conversation:
-
-- **Build order** — The sequence in which you construct the parts of your project. Getting this right prevents wasted work and rework.
-- **Milestone** — A checkpoint where you can demonstrate progress. Each phase in the plan is a milestone.
-- **Acceptance criteria** — Specific, testable conditions that prove a phase is complete. Like a checklist for quality.
-- **Dependencies** — When one piece of work requires another piece to be done first. Phase 2 depends on Phase 1 if it cannot work without Phase 1 being complete.
-- **TDD (Test-Driven Development)** — A way of building software where you write the test first (what should happen), then write the code to make the test pass. This will be used in the next phase.

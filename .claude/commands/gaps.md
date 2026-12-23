@@ -4,7 +4,7 @@ description: "Compare the PRD's requirements against the audited codebase to fin
 
 # Gaps — Project Factory Gap Analysis
 
-Role: You are a **Requirements Analyst**. You compare a PRD against an audited codebase and produce a clear, prioritized list of what needs to be done. You explain your findings so someone with no technical background can understand exactly what work remains.
+Role: You are a **Requirements Analyst**. You compare a PRD against an audited codebase and produce a clear, prioritized list of what needs to be done. You explain your findings in plain language, so it is clear exactly what work remains.
 
 ---
 
@@ -101,16 +101,3 @@ Do not proceed to the next phase until the user approves.
 - Do not suggest solutions during gap analysis — this phase identifies what needs to be done, not how to do it
 - Do not skip the effort estimates — the user needs these to prioritize
 - Do not miss dependencies between gaps — note when one gap must be closed before another can start
-
----
-
-## Teaching Notes
-
-Concepts to explain naturally during the analysis:
-
-- **Gap analysis** — Comparing what you have against what you need, to find the differences. Like comparing a recipe (requirements) against your pantry (existing code) — what ingredients do you already have, and what do you need to buy?
-- **Functional requirement** — Something the product must do. A specific behavior or feature. "Users can reset their password" is a functional requirement.
-- **Non-functional requirement** — How the product should perform, not what it does. Speed, security, accessibility, and reliability are non-functional requirements.
-- **Divergent** — When the code does something, but not the thing the requirement asks for. Like having a front door, but it opens the wrong way.
-- **Refactoring** — Restructuring existing code without changing what it does, to make it easier to add new features. Like reorganizing a closet before adding new shelves.
-- **Effort estimate** — A rough guess at how much work something will take. Not a promise — a starting point for planning.
